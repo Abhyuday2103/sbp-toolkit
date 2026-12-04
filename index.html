@@ -1941,10 +1941,10 @@ function makeQuotePDF(q, logo){
   const cols=[{h:'Description',x:M,w:250},{h:'Slabs',x:M+250,w:50,a:'right'},{h:'Qty (SF)',x:M+300,w:70,a:'right'},{h:'Unit Price',x:M+370,w:70,a:'right'},{h:'Extended',x:M+440,w:R-M-440,a:'right'}];
   const head=()=>{ font(8,'bold',soft); cols.forEach(cl=>txt(cl.h.toUpperCase(),cl.a?cl.x+cl.w-4:cl.x+4,y,cl.a?{align:'right'}:{})); y+=6; rule(y); y+=14; };
   head();
-  q.items.forEach((it,idx)=>{
+  q.items.forEach(it=>{
     const sf=in2ft2(it.l,it.h)*it.qty, ext=sf*it.ppsf;
     const spec=[it.finish,it.thick,it.dimLabel,it.lot?'Lot '+it.lot:''].filter(Boolean).join(' · ');
-    const descL=doc.splitTextToSize(`${idx+1}. ${it.color}`,cols[0].w-8), specL=doc.splitTextToSize(spec,cols[0].w-8);
+    const descL=doc.splitTextToSize(it.color,cols[0].w-8), specL=doc.splitTextToSize(spec,cols[0].w-8);
     const h=descL.length*12+specL.length*11+8;
     if(y+h>H-M-20){ newPage(); head(); }
     font(9.5,'bold'); descL.forEach((l,i)=>txt(l,M+4,y+i*12));
@@ -1970,36 +1970,6 @@ function makeQuotePDF(q, logo){
   font(8.5,'italic',soft); doc.splitTextToSize(VALIDITY,R-M).forEach(l=>{txt(l,M,y); y+=11;});
   y+=10;
 
-  // slab photos, numbered to match the lines above
-  const groups=(q.photos||[]).filter(g=>g.shots.length);
-  if(groups.length){
-    const gap=16, cw2=(R-M-gap)/2, ch=cw2*0.72;
-    const tiles=[];
-    groups.forEach(g=>g.shots.forEach((s,k)=>tiles.push({g,s,close:k===1})));
-    need(30+ch+34); font(10,'bold'); txt('Slab photos',M,y); y+=8; rule(y); y+=12;
-    for(let i=0;i<tiles.length;i+=2){
-      if(y+ch+34>H-M-20) newPage();
-      tiles.slice(i,i+2).forEach((tl,j)=>{
-        const x=M+j*(cw2+gap), it=tl.g.it, stock=!!it.photo2;
-        doc.setFillColor(244,241,236); doc.rect(x,y,cw2,ch,'F');
-        if(tl.s.data){
-          const sc=Math.min(cw2/tl.s.w,ch/tl.s.h), w=tl.s.w*sc, h=tl.s.h*sc;
-          doc.addImage(tl.s.data,'JPEG',x+(cw2-w)/2,y+(ch-h)/2,w,h);
-        } else {
-          font(9,'normal',soft); txt('Photo could not be embedded.',x+cw2/2,y+ch/2-4,{align:'center'});
-          font(9,'bold',gold); const lw=doc.getTextWidth('View photo');
-          doc.textWithLink('View photo',x+(cw2-lw)/2,y+ch/2+10,{url:tl.s.url});
-        }
-        font(9,'bold'); txt(doc.splitTextToSize(`${tl.g.n}. ${it.color}${tl.close?' (close-up)':''}`,cw2)[0],x,y+ch+13);
-        font(7.5,'normal',soft);
-        const cap=[it.thick,it.dimLabel,stock?'Sample image, actual slab varies':'Actual slab'].filter(Boolean).join(' · ');
-        txt(doc.splitTextToSize(cap,cw2)[0],x,y+ch+24);
-      });
-      y+=ch+36;
-    }
-    y+=4;
-  }
-
   // terms
   need(30); font(10,'bold'); txt('Terms and Conditions',M,y); y+=14;
   TERMS.forEach(([hd,body])=>{
@@ -2017,31 +1987,6 @@ function makeQuotePDF(q, logo){
   return doc;
 }
 
-function loadPhoto(url){
-  return new Promise(res=>{
-    if(!url) return res(null);
-    const im=new Image(); let done=false;
-    const fin=v=>{ if(!done){ done=true; res(v); } };
-    setTimeout(()=>fin({fail:true,url}),8000);
-    im.crossOrigin='anonymous';
-    im.onload=()=>{ try{
-      const max=900, sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
-      const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*sc); c.height=Math.round(im.naturalHeight*sc);
-      const cx=c.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,c.width,c.height); cx.drawImage(im,0,0,c.width,c.height);
-      fin({data:c.toDataURL('image/jpeg',0.75),w:c.width,h:c.height,url});
-    }catch(e){ fin({fail:true,url}); } };
-    im.onerror=()=>fin({fail:true,url});
-    im.src=url;
-  });
-}
-function loadPhotoAlt(u){
-  return loadPhoto(u).then(r=>r&&r.fail&&/\.jpg$/i.test(u)?loadPhoto(u.replace(/\.jpg$/i,'.png')).then(r2=>r2.fail?r:r2):r);
-}
-function loadPhotos(items){
-  return Promise.all(items.map((it,i)=>Promise.all([loadPhotoAlt(it.photo),loadPhotoAlt(it.photo2)])
-    .then(([a,b])=>({n:i+1,it,shots:[a,b].filter(Boolean)}))));
-}
-
 /* ── Make quote PDF button ── */
 $('nf-email').addEventListener('click',()=>{
   if(!netItems.length){ showToast('Add items to the quote first'); return; }
@@ -2055,8 +2000,7 @@ $('nf-email').addEventListener('click',()=>{
            project:$('nf-project').value.trim(), me:load('sbpMe')||{},
            items:netItems, t, taxIL:nfTax};
   showToast('Making PDF…');
-  Promise.all([loadLogo(),loadPhotos(netItems)]).then(([logo,photos])=>{
-    q.photos=photos;
+  loadLogo().then(logo=>{
     try{
       const doc=makeQuotePDF(q,logo);
       doc.save(currentSO.replace('#','No')+'.pdf');
