@@ -180,6 +180,17 @@
     h1{font-size:24px;}
   }
   body.embedded{background:#fff}
+  body.embedded header{flex-wrap:nowrap; align-items:center; padding-bottom:12px;}
+  body.embedded .sub,body.embedded .eyebrow{display:none;}
+  body.embedded .stat{padding:4px 10px; min-width:58px;}
+  body.embedded .stat .num{font-size:18px;}
+  @media(max-width:640px){
+    .toolbar{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;}
+    .toolbar .search,#importRegion,#addBtn{grid-column:1/-1;}
+    .toolbar select,.toolbar input,.toolbar .btn,.toolbar .search{width:100%; max-width:none !important; min-width:0;}
+    .toolbar .search input{width:100%;}
+    #importRegion{order:1;} #importBtn,#expandToggle{order:2; justify-content:center;} #addBtn{order:3; justify-content:center;}
+  }
   body.embedded .wrap{padding:16px 12px 40px}
   body.embedded h1{font-size:22px}
 </style>

@@ -27,7 +27,7 @@ body{
 .header-icon{width:44px;height:44px;background:#185FA5;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 
 /* tabs */
-.tabs{display:flex;background:#E6F1FB;border-radius:100px;padding:3px;margin-bottom:28px}
+.tabs{display:flex;background:#E6F1FB;border-radius:100px;padding:3px;margin-bottom:28px;position:sticky;top:8px;z-index:40;box-shadow:0 0 0 8px #F7F9FC}
 .tab-btn{flex:1;border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:500;
   padding:10px 1px;border-radius:100px;cursor:pointer;color:#6B7785;transition:all .2s;-webkit-tap-highlight-color:transparent}
 .tab-btn.active{background:#185FA5;color:#fff;box-shadow:none}
@@ -884,7 +884,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     $('panel-'+btn.dataset.tab).classList.add('active');
     if(btn.dataset.tab==='netfinal'){ updateNFClientHeader(); renderNetFinal(); }
     if(btn.dataset.tab==='lookup') renderHistory();
-    if(btn.dataset.tab==='contacts') sizeContacts();
+    if(btn.dataset.tab==='contacts') setTimeout(showContacts,0);
     if(btn.dataset.tab==='netfinal' && typeof loadBook==='function'){ loadBook(); refreshCustomer(); }
     if(btn.dataset.tab==='lookup') renderLookup($('lookup-search').value.trim());
   });
@@ -2048,23 +2048,21 @@ loadBook();
 
 /* ══ Toolkit glue: contacts frame, open-quote badge ══ */
 function sizeContacts(){
-  const f=$('contacts-frame');
-  try{
-    const d=f.contentDocument; if(!d||!d.body) return;
-    f.style.height=Math.max(600, d.documentElement.scrollHeight)+'px';
-  }catch(e){}
+  /* Contacts scrolls inside its own window-sized frame, so its pop-ups open on screen */
+  const f=$('contacts-frame'), tabs=document.querySelector('.tabs');
+  const h=Math.max(420, window.innerHeight - tabs.offsetHeight - 36);
+  f.style.height=h+'px';
 }
-$('contacts-frame').addEventListener('load',()=>{
+function showContacts(){
   sizeContacts();
-  try{
-    const d=$('contacts-frame').contentDocument;
-    new ResizeObserver(sizeContacts).observe(d.body);
-  }catch(e){}
-});
+  const f=$('contacts-frame'), tabs=document.querySelector('.tabs');
+  const y=f.getBoundingClientRect().top + window.scrollY - tabs.offsetHeight - 20;
+  window.scrollTo({top:Math.max(0,y), behavior:'smooth'});
+}
+window.addEventListener('resize', ()=>{ if($('panel-contacts').classList.contains('active')) sizeContacts(); });
 $('nf-new-cust').addEventListener('click',e=>{
   e.preventDefault();
   document.querySelector('.tab-btn[data-tab="contacts"]').click();
-  window.scrollTo(0,0);
 });
 function updateBadge(){
   const b=$('nf-badge'); if(!b) return;
