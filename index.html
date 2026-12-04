@@ -229,6 +229,12 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
 .nf-addr{flex:1;min-width:0;text-align:right;font-size:13px;line-height:1.45;color:#55606C;white-space:pre-line}
 .nf-addr b{color:#14253D;font-weight:600}
 .nf-warn{color:#b4532a}
+.sugg{position:absolute;left:12px;right:12px;top:100%;margin-top:-6px;background:#fff;border:1px solid #DCE5EE;border-radius:14px;box-shadow:0 10px 28px rgba(20,37,61,.14);z-index:30;overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;padding:12px 16px;border:0;border-bottom:1px solid #EEF3F8;background:#fff;font:inherit;font-size:15px;color:#14253D;cursor:pointer}
+.sugg button:last-child{border-bottom:0}
+.sugg button.on,.sugg button:hover{background:#EEF3F8}
+.sugg small{display:block;font-size:12px;color:#6B7785;margin-top:2px}
+#nf-so-display{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
@@ -258,10 +264,19 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
   <div id="panel-quote" class="panel active">
 
     <div class="sl">Client &amp; date</div>
-    <div class="card">
+    <div class="card" style="overflow:visible">
+      <div class="row" style="position:relative">
+        <div class="row-label">Customer<small class="row-sub" id="nf-book-hint">From your contacts</small><small class="row-sub"><a href="#" id="nf-new-cust" style="color:#185FA5">+ New customer</a></small></div>
+        <input id="q-client" class="wide" type="text" placeholder="Start typing a company" autocomplete="off">
+        <div id="q-sugg" class="sugg" hidden></div>
+      </div>
+      <div class="row" id="q-addr-row" style="align-items:flex-start" hidden>
+        <div class="row-label">Bill to</div>
+        <div id="nf-addr" class="nf-addr"></div>
+      </div>
       <div class="row">
-        <div class="row-label">Client name<small class="row-sub">Appears on Net Final &amp; email</small></div>
-        <input id="q-client" class="wide" type="text" placeholder="e.g. John Smith">
+        <div class="row-label">Project / PO<small class="row-sub">Leave blank if they’re shopping around</small></div>
+        <input id="nf-project" class="wide" type="text" placeholder="e.g. Shillings">
       </div>
       <div class="row">
         <div class="row-label">Quote date</div>
@@ -422,7 +437,7 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
       </div>
     </div>
 
-    <div class="sl">Extras &amp; fees</div>
+    <div hidden><div class="sl">Extras &amp; fees</div>
     <div class="card">
       <div class="row">
         <div class="row-label">Tax applicable<small class="row-sub">8.25% sales tax</small></div>
@@ -443,12 +458,12 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
         <div class="row-label">Card payment<small class="row-sub">3% card processing fee</small></div>
         <div class="toggle-wrap" id="q-txn-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
       </div>
-    </div>
+    </div></div>
 
     <!-- Quote result -->
     <div class="result-panel hidden" id="q-result">
       <div class="result-top">
-        <div class="result-eyebrow">Grand Total</div>
+        <div class="result-eyebrow">Line price, before tax</div>
         <div class="result-amount"><span class="result-cur">$</span><span id="q-grand-display">0</span></div>
       </div>
       <div class="result-rows" id="q-result-rows"></div>
@@ -544,59 +559,8 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
         <div class="client-date" id="nf-date-display"></div>
         <div class="so-number" id="nf-so-display">Quote # —</div>
       </div>
-      <div>
-        <div class="tax-label" id="nf-tax-label">Tax (8.25%)</div>
-        <div class="toggle-wrap" id="nf-tax-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
-      </div>
     </div>
 
-    <div class="sl">Customer</div>
-    <div class="card">
-      <div class="row">
-        <div class="row-label">Customer<small class="row-sub" id="nf-book-hint">From your contact list</small><small class="row-sub"><a href="#" id="nf-new-cust" style="color:#185FA5">+ New customer</a></small></div>
-        <input id="nf-cust" class="wide" type="text" list="nf-cust-list" placeholder="Type a company" autocomplete="off">
-        <datalist id="nf-cust-list"></datalist>
-      </div>
-      <div class="row">
-        <div class="row-label">Contact</div>
-        <select id="nf-contact" class="wide nf-select"><option value="">No contact</option></select>
-      </div>
-      <div class="row">
-        <div class="row-label">Ship to</div>
-        <select id="nf-shipto" class="wide nf-select"><option value="billing">Same as Bill To</option></select>
-      </div>
-      <div class="row" style="align-items:flex-start">
-        <div class="row-label">Addresses</div>
-        <div id="nf-addr" class="nf-addr">Pick a customer</div>
-      </div>
-      <div class="row">
-        <div class="row-label">Project / PO<small class="row-sub">Leave blank if they're shopping around</small></div>
-        <input id="nf-project" class="wide" type="text" placeholder="e.g. Shillings">
-      </div>
-      <div class="row">
-        <div class="row-label">Client code<small class="row-sub">Used in the quote number</small></div>
-        <input id="nf-code" class="wide" type="text" placeholder="e.g. WGD" maxlength="10">
-      </div>
-      <div class="row">
-        <div class="row-label">Sales rep<small class="row-sub">Remembered on this device</small></div>
-        <input id="nf-rep" class="wide" type="text" placeholder="e.g. AP / GG">
-      </div>
-      <div class="row">
-        <div class="row-label">Payment terms</div>
-        <input id="nf-terms" class="wide" type="text" placeholder="e.g. Cheque on delivery">
-      </div>
-      <div class="row" style="flex-wrap:wrap">
-        <div style="display:flex;align-items:center;width:100%;gap:12px">
-          <div class="row-label">Delivery fee<small class="row-sub">Flat amount, you set it</small></div>
-          <div class="toggle-wrap" id="nf-del-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
-        </div>
-        <div class="fee-row hidden" id="nf-fee-row" style="align-items:center">
-          <div class="row-label" style="flex:1">Delivery fee</div>
-          <span style="font-size:13px;color:#185FA5;margin-right:-4px;flex-shrink:0">$</span>
-          <input id="nf-del-fee" type="number" inputmode="decimal" placeholder="Amount" value="">
-        </div>
-      </div>
-    </div>
 
     <div id="nf-empty" class="card">
       <div class="empty">No items yet.<br>Go to Quote, enter a color name<br>and tap "+ Add to Net Final".</div>
@@ -613,6 +577,31 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
         </div>
         <div id="nf-items"></div>
       </div>
+      <div class="sl">Taxes &amp; extras</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label"><span id="nf-tax-label">Tax (8.25%)</span><small class="row-sub">Set by the customer’s state. Tap to override</small></div>
+          <div class="toggle-wrap" id="nf-tax-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+        </div>
+        <div class="row" style="flex-wrap:wrap">
+          <div style="display:flex;align-items:center;width:100%;gap:12px">
+            <div class="row-label">Delivery fee<small class="row-sub">Flat amount, you set it</small></div>
+            <div class="toggle-wrap" id="nf-del-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+          </div>
+          <div class="fee-row hidden" id="nf-fee-row" style="align-items:center">
+            <div class="row-label" style="flex:1">Delivery fee</div>
+            <span style="font-size:13px;color:#185FA5;margin-right:-4px;flex-shrink:0">$</span>
+            <input id="nf-del-fee" type="number" inputmode="decimal" placeholder="Amount" value="">
+          </div>
+        </div>
+        <div class="row">
+          <div class="row-label">Card payment<small class="row-sub">Adds the 3% card processing fee</small></div>
+          <div class="toggle-wrap" id="nf-card-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+        </div>
+      </div>
+      <input id="nf-code" type="hidden">
+
+
       <div class="totals-panel">
         <div class="totals-rows">
           <div class="totals-row" id="nf-row-subtotal">
@@ -627,6 +616,10 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
             <span class="totals-label">Tax (8.25%)</span>
             <span class="totals-value" id="nf-tax-amt">$0.00</span>
           </div>
+          <div class="totals-row hidden" id="nf-row-card">
+            <span class="totals-label">Card fee (3%)</span>
+            <span class="totals-value" id="nf-card-amt">$0.00</span>
+          </div>
           <div class="totals-row grand">
             <span class="totals-label">Total</span>
             <span class="totals-value" id="nf-total">$0.00</span>
@@ -637,6 +630,13 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
         <button class="btn btn-stone" id="nf-clear">Clear all</button>
         <button class="btn btn-gold" id="nf-email">Make quote PDF</button>
       </div>
+    </div>
+
+    <div class="sl">Your details</div>
+    <div class="card">
+      <div class="row"><div class="row-label">Name<small class="row-sub">Printed on every quote PDF</small></div><input id="me-name" class="wide" type="text" placeholder="Your name"></div>
+      <div class="row"><div class="row-label">Phone</div><input id="me-phone" class="wide" type="text" inputmode="tel" placeholder="Your phone"></div>
+      <div class="row"><div class="row-label">Email</div><input id="me-email" class="wide" type="text" inputmode="email" placeholder="you@pacsurfaces.com"></div>
     </div>
   </div>
 
@@ -656,13 +656,13 @@ select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 1
     <div id="lookup-list"></div>
 
     <button class="btn btn-stone hidden" id="lookup-clear-btn" style="width:100%;margin-top:14px;border-radius:12px">Clear lookup history</button>
-  </div>
 
     <div class="sl">Saved calculations</div>
     <div class="card" id="history-list">
       <div class="empty">No saved quotes yet.<br>Calculate and tap "Save."</div>
     </div>
     <button class="btn btn-stone hidden" id="clear-history-btn" style="width:100%;margin-top:14px;border-radius:12px">Clear all history</button>
+  </div>
 
 </div>
 <div id="toast"></div>
@@ -1014,6 +1014,7 @@ function calcQuote(){
     {l:'Area per slab',        v:sqft(areaSlab),   show:true},
     {l:'Total area',           v:sqft(areaTotal),  show:true},
     {l:'Price before tax',     v:money(preTax),    show:true},
+    {l:`With IL tax (${TAX_LABEL})`, v:money(preTax*(1+TAX_RATE)), show:true},
     {l:`Tax (${TAX_LABEL})`,    v:money(taxAmt),    show:qTax},
     {l:'Price with tax',       v:money(withTax),   show:qTax},
     {l:'Delivery fees',        v:money(delAmt),    show:qDel},
@@ -1026,11 +1027,7 @@ function calcQuote(){
       <span class="result-row-label">${r.l}</span>
       <span class="result-row-value">${r.v}</span>
     </div>
-  `).join('') + `
-    <div class="result-row grand">
-      <span class="result-row-label">Grand total</span>
-      <span class="result-row-value">${money(grand)}</span>
-    </div>`;
+  `).join('');
 
   $('q-result').classList.remove('hidden');
 
@@ -1074,7 +1071,7 @@ function calcReverse(){
 
 /* ── Net Final ── */
 function updateNFClientHeader(){
-  const cn = ($('nf-cust') && $('nf-cust').value.trim()) || $('q-client').value.trim();
+  const cn = $('q-client').value.trim();
   const el = $('nf-client-display');
   if(cn){ el.textContent=cn; el.classList.remove('empty'); }
   else  { el.textContent='No client set'; el.classList.add('empty'); }
@@ -1126,6 +1123,8 @@ function renderNetFinal(){
   $('nf-row-del').classList.toggle('hidden', !t.del);
   $('nf-del-amt').textContent = money(t.del);
   $('nf-row-tax').classList.toggle('hidden', !nfTax);
+  $('nf-row-card').classList.toggle('hidden', !t.card);
+  $('nf-card-amt').textContent = money(t.card||0);
   $('nf-tax-amt').textContent  = money(taxAmt);
   $('nf-total').textContent    = money(total);
 }
@@ -1769,6 +1768,7 @@ const TERMS = [
 
 let book   = {contacts:[], companies:{}, names:[]};
 let nfDel  = false;
+let nfCard = false;
 
 const normName = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const esc      = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1782,14 +1782,13 @@ function loadBook(){
   Object.keys(companies).forEach(k=>{ if(companies[k]&&companies[k].name) names[k]=companies[k].name; });
   contacts.forEach(c=>{ if(c&&c.company){ const k=normName(c.company); if(!names[k]) names[k]=c.company; } });
   book={contacts, companies, names:Object.values(names).sort((a,b)=>a.localeCompare(b))};
-  $('nf-cust-list').innerHTML = book.names.map(n=>`<option value="${esc(n)}">`).join('');
   $('nf-book-hint').textContent = book.names.length
     ? `${book.names.length} companies in your contact list`
     : 'Contact list not found on this device';
 }
 
 function custRecord(){
-  const name=$('nf-cust').value.trim(); if(!name) return null;
+  const name=$('q-client').value.trim(); if(!name) return null;
   const k=normName(name);
   const co=book.companies[k]||null;
   const addrs=(co&&co.addresses)||[];
@@ -1806,8 +1805,7 @@ const stateOf  = a => String((a&&a.state)||'').trim().toUpperCase();
 const isIL     = a => ['IL','ILLINOIS'].includes(stateOf(a));
 function shipAddr(r){
   if(!r) return null;
-  const v=$('nf-shipto').value;
-  return v==='billing' ? r.billing : (r.showrooms.find(a=>a.id===v)||r.billing);
+  return r.billing;
 }
 function setNfTax(v){ nfTax=v; $('nf-tax-toggle').classList.toggle('on',v); }
 
@@ -1839,7 +1837,8 @@ function nfTotals(){
   const mat=netItems.reduce((s,i)=>s+in2ft2(i.l,i.h)*i.qty*i.ppsf,0);
   const del=nfDel?(parseFloat($('nf-del-fee').value)||0):0;
   const sub=mat+del, tax=nfTax?sub*TAX_RATE:0;
-  return {mat, del, sub, tax, total:sub+tax};
+  const card=nfCard?(sub+tax)*CARD_FEE:0;
+  return {mat, del, sub, tax, card, total:sub+tax+card};
 }
 
 function updateTaxLabel(){
@@ -1847,32 +1846,43 @@ function updateTaxLabel(){
   $('nf-tax-label').textContent = !stateOf(a) ? 'Tax (8.25%)' : (isIL(a) ? 'IL tax (8.25%)' : 'Out of state, 0%');
 }
 function refreshCustomer(){
-  const r=custRecord(), el=$('nf-addr');
-  if(!r) el.textContent='Pick a customer';
-  else if(!r.known) el.innerHTML='<span class="nf-warn">Not in your contact list. Add it there to fill addresses.</span>';
-  else {
-    const b=r.billing, s=shipAddr(r);
-    const line=a=>fmtAddr(a)?esc(fmtAddr(a)):'<span class="nf-warn">No address yet</span>';
-    el.innerHTML=`<b>Bill to</b>\n${line(b)}\n<b>Ship to</b>\n${line(s)}`;
-    if(stateOf(s)) setNfTax(isIL(s));
-    else el.innerHTML+='\n<span class="nf-warn">No state on Ship To, set tax by hand</span>';
+  const r=custRecord(), el=$('nf-addr'), row=$('q-addr-row');
+  row.hidden=!r;
+  if(r){
+    if(!r.known) el.innerHTML='<span class="nf-warn">Not in your contacts. Add it there to fill the address.</span>';
+    else if(fmtAddr(r.billing)){ el.textContent=fmtAddr(r.billing); if(stateOf(r.billing)) setNfTax(isIL(r.billing)); }
+    else el.innerHTML='<span class="nf-warn">No address on file. Set tax by hand on Net Final.</span>';
   }
   updateTaxLabel(); updateNFClientHeader(); renderNetFinal();
 }
 function onCustomerChange(){
   const r=custRecord();
-  $('q-client').value=$('nf-cust').value.trim();
   if(currentSO){ currentSO=null; localStorage.removeItem('sbpCurrentSO'); }
-  $('nf-contact').innerHTML='<option value="">No contact</option>'+(r?r.people.map((c,i)=>
-    `<option value="${i}">${esc(((c.firstName||'')+' '+(c.lastName||'')).trim()||c.email||'Contact')}</option>`).join(''):'');
-  if(r&&r.people.length) $('nf-contact').value='0';
-  $('nf-shipto').innerHTML='<option value="billing">Same as Bill To</option>'+(r?r.showrooms.map(a=>
-    `<option value="${esc(a.id)}">Showroom: ${esc([a.street,a.city].filter(Boolean).join(', ')||'no address')}</option>`).join(''):'');
-  const codes=load('sbpClientCodes')||{}, terms=load('sbpClientTerms')||{};
+  const codes=load('sbpClientCodes')||{};
   $('nf-code').value = r ? (codes[r.key]||suggestCode(r.name)) : '';
-  if(r&&terms[r.key]) $('nf-terms').value=terms[r.key];
   refreshCustomer();
 }
+
+/* customer search: up to 5 matches under the box as you type */
+let suggIdx=-1;
+function custMatches(q){
+  const n=normName(q); if(!n) return [];
+  const starts=[], has=[];
+  book.names.forEach(name=>{ const k=normName(name); if(k.startsWith(n)) starts.push(name); else if(k.includes(n)) has.push(name); });
+  return starts.concat(has).slice(0,5);
+}
+function showSugg(){
+  const box=$('q-sugg'), list=custMatches($('q-client').value);
+  suggIdx=-1;
+  if(!list.length || (list.length===1 && list[0]===$('q-client').value.trim())){ box.hidden=true; return; }
+  box.innerHTML=list.map(name=>{
+    const co=book.companies[normName(name)], b=co&&co.addresses&&(co.addresses.find(a=>a.type==='billing')||co.addresses[0]);
+    const where=b?[b.city,b.state].filter(Boolean).join(', '):'';
+    return `<button type="button" data-name="${esc(name)}">${esc(name)}${where?`<small>${esc(where)}</small>`:''}</button>`;
+  }).join('');
+  box.hidden=false;
+}
+function pickCust(name){ $('q-client').value=name; $('q-sugg').hidden=true; onCustomerChange(); }
 
 /* ── PDF ── */
 function loadLogo(){
@@ -1914,14 +1924,14 @@ function makeQuotePDF(q, logo){
     font(9,'normal',soft); extra.filter(Boolean).forEach(l=>{txt(l,x,yy); yy+=12;});
     return yy;
   };
-  const c=q.contact;
-  const cLines=c?[((c.firstName||'')+' '+(c.lastName||'')).trim()?'Attn: '+((c.firstName||'')+' '+(c.lastName||'')).trim():'', c.phone?'P: '+c.phone+(c.ext?' x'+c.ext:''):'', c.email?'E: '+c.email:'']:[];
-  const y1=party('BILL TO',M,q.customer,q.bill,cLines);
-  const y2=party('SHIP TO',col2,q.customer,q.ship,[]);
+  const y1=party('BILL TO / SHIP TO',M,q.customer,q.bill,[]);
+  let y2=y; font(9,'bold',gold); txt('YOUR SBP REP',col2,y2); y2+=14;
+  font(10,'bold'); txt(q.me.name||'Surfaces by Pacific',col2,y2); y2+=13;
+  font(9,'normal'); [q.me.phone?'P: '+q.me.phone:'', q.me.email?'E: '+q.me.email:''].filter(Boolean).forEach(l=>{txt(l,col2,y2); y2+=12;});
   y=Math.max(y1,y2)+8;
 
   // info strip
-  const info=[['Sales Rep',q.rep||'-'],['Project / PO',q.project||'-'],['Terms',q.terms||'-'],['Quote #',q.no]];
+  const info=[['Prepared by',q.me.name||'-'],['Project / PO',q.project||'-'],['Quote date',q.date],['Quote #',q.no]];
   const cw=(R-M)/info.length;
   doc.setFillColor(238,243,248); doc.rect(M,y,R-M,34,'F');
   info.forEach((p,i)=>{ font(7.5,'bold',soft); txt(p[0].toUpperCase(),M+8+i*cw,y+12); font(9,'normal'); txt(doc.splitTextToSize(String(p[1]),cw-12)[0],M+8+i*cw,y+26); });
@@ -1950,10 +1960,11 @@ function makeQuotePDF(q, logo){
 
   // totals
   need(80); y+=4;
-  const tot=(l,v,b)=>{ font(b?10.5:9.5,b?'bold':'normal'); txt(l,R-170,y); txt(v,R-4,y,{align:'right'}); y+=16; };
+  const tot=(l,v,b)=>{ font(b?10.5:9.5,b?'bold':'normal'); txt(l,R-250,y); txt(v,R-4,y,{align:'right'}); y+=16; };
   tot('Subtotal',money(q.t.sub));
   tot(q.taxIL?'Tax (IL 8.25%)':'Tax (EXEMPT OOS-OUT OF STATE 0%)',money(q.t.tax));
-  doc.setDrawColor(...line); doc.line(R-170,y-10,R,y-10); y+=2;
+  if(q.t.card) tot('Card processing fee (3%)',money(q.t.card));
+  doc.setDrawColor(...line); doc.line(R-250,y-10,R,y-10); y+=2;
   tot('Total',money(q.t.total),true);
   y+=6; need(30);
   font(8.5,'italic',soft); doc.splitTextToSize(VALIDITY,R-M).forEach(l=>{txt(l,M,y); y+=11;});
@@ -1980,16 +1991,13 @@ function makeQuotePDF(q, logo){
 $('nf-email').addEventListener('click',()=>{
   if(!netItems.length){ showToast('Add items to the quote first'); return; }
   const r=custRecord();
-  if(!r){ showToast('Pick a customer first'); $('nf-cust').focus(); return; }
+  if(!r){ showToast('Pick a customer on the Quote page first'); return; }
   if(!window.jspdf){ showToast('PDF tool did not load. Check your connection'); return; }
   if(!currentSO){ currentSO=buildQuoteNo(projSlug()?0:takeCount()); save('sbpCurrentSO',currentSO); }
   const codes=load('sbpClientCodes')||{}; codes[r.key]=$('nf-code').value.trim(); save('sbpClientCodes',codes);
-  const terms=load('sbpClientTerms')||{}; terms[r.key]=$('nf-terms').value.trim(); save('sbpClientTerms',terms);
-  save('sbpRep',$('nf-rep').value.trim());
   const ship=shipAddr(r), t=nfTotals();
   const q={no:currentSO, date:$('q-date').value||today(), customer:r.name, bill:r.billing, ship,
-           contact:r.people[parseInt($('nf-contact').value,10)]||null,
-           project:$('nf-project').value.trim(), rep:$('nf-rep').value.trim(), terms:$('nf-terms').value.trim(),
+           project:$('nf-project').value.trim(), me:load('sbpMe')||{},
            items:netItems, t, taxIL:nfTax};
   showToast('Making PDF…');
   loadLogo().then(logo=>{
@@ -2009,12 +2017,31 @@ $('nf-email').addEventListener('click',()=>{
 /* ── wiring ── */
 makeToggle('nf-del-toggle', v=>{ nfDel=v; $('nf-fee-row').classList.toggle('hidden',!v); renderNetFinal(); });
 $('nf-del-fee').addEventListener('input', renderNetFinal);
-$('nf-cust').addEventListener('focus', loadBook);
-$('nf-cust').addEventListener('change', onCustomerChange);
-$('nf-cust').addEventListener('input', ()=>{ if(book.names.includes($('nf-cust').value.trim())) onCustomerChange(); else updateNFClientHeader(); });
-$('nf-shipto').addEventListener('change', refreshCustomer);
+makeToggle('nf-card-toggle', v=>{ nfCard=v; renderNetFinal(); });
+$('q-client').addEventListener('focus', ()=>{ loadBook(); showSugg(); });
+$('q-client').addEventListener('input', ()=>{ showSugg(); if(book.names.includes($('q-client').value.trim())) onCustomerChange(); else refreshCustomer(); });
+$('q-client').addEventListener('keydown', e=>{
+  const btns=[...$('q-sugg').querySelectorAll('button')]; if($('q-sugg').hidden||!btns.length) return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); suggIdx=(suggIdx+(e.key==='ArrowDown'?1:-1)+btns.length)%btns.length; btns.forEach((b,i)=>b.classList.toggle('on',i===suggIdx)); }
+  else if(e.key==='Enter'&&suggIdx>=0){ e.preventDefault(); pickCust(btns[suggIdx].dataset.name); }
+  else if(e.key==='Escape'){ $('q-sugg').hidden=true; }
+});
+$('q-sugg').addEventListener('mousedown', e=>{ const b=e.target.closest('button'); if(b){ e.preventDefault(); pickCust(b.dataset.name); } });
+$('q-client').addEventListener('blur', ()=>setTimeout(()=>{ $('q-sugg').hidden=true; },150));
+$('nf-so-display').addEventListener('click', ()=>{
+  const r=custRecord(); if(!r){ showToast('Pick a customer first'); return; }
+  const v=prompt('Client code for '+r.name+' (letters and numbers)', $('nf-code').value);
+  if(v===null) return;
+  const code=v.replace(/[^A-Za-z0-9]/g,'').slice(0,10); if(!code) return;
+  $('nf-code').value=code;
+  const codes=load('sbpClientCodes')||{}; codes[r.key]=code; save('sbpClientCodes',codes);
+  if(currentSO){ currentSO=null; localStorage.removeItem('sbpCurrentSO'); }
+  updateNFClientHeader();
+});
+(()=>{ const me=load('sbpMe')||{}; [['me-name','name'],['me-phone','phone'],['me-email','email']].forEach(([id,k])=>{
+  $(id).value=me[k]||''; $(id).addEventListener('input',()=>{ const m=load('sbpMe')||{}; m[k]=$(id).value.trim(); save('sbpMe',m); });
+}); })();
 ['nf-project','nf-code'].forEach(id=>$(id).addEventListener('input',()=>{ if(currentSO){ currentSO=null; localStorage.removeItem('sbpCurrentSO'); } updateNFClientHeader(); }));
-$('nf-rep').value=load('sbpRep')||'';
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadBook(); });
 loadBook();
 
