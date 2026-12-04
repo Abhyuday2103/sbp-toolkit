@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SBP Calc">
+<title>SBP Toolkit</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  min-height:100%;background:#F7F9FC;
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+  -webkit-font-smoothing:antialiased;color:#14253D;
+  padding-bottom:calc(env(safe-area-inset-bottom) + 40px);
+  padding-top:env(safe-area-inset-top);
+}
+.app{max-width:480px;margin:0 auto;padding:0 20px 40px}
+
+/* header */
+.header{padding:48px 0 24px;display:flex;align-items:flex-end;justify-content:space-between}
+.header-sub{font-size:11px;color:#6B7785;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.header-title{font-size:32px;font-weight:400;line-height:1.1;font-family:Georgia,serif}
+.header-icon{width:44px;height:44px;background:#185FA5;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+/* tabs */
+.tabs{display:flex;background:#E6F1FB;border-radius:100px;padding:3px;margin-bottom:28px}
+.tab-btn{flex:1;border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:500;
+  padding:10px 1px;border-radius:100px;cursor:pointer;color:#6B7785;transition:all .2s;-webkit-tap-highlight-color:transparent}
+.tab-btn.active{background:#185FA5;color:#fff;box-shadow:none}
+.tab-btn{position:relative;color:#185FA5}
+.tab-badge{position:absolute;top:-4px;right:2px;background:#C33A3A;color:#fff;font-size:10px;font-weight:600;border-radius:99px;padding:0 5px;line-height:16px;min-width:16px}
+.brand-logo{width:64px;height:64px;object-fit:contain;flex-shrink:0;border-radius:12px;background:#fff}
+.brand-tag{font-size:12px;color:#6B7785;font-style:italic;margin-top:4px}
+.contacts-frame{width:100%;border:0;display:block;min-height:600px;border-radius:16px;background:#fff}
+
+/* tab panels */
+.panel{display:none}.panel.active{display:block}
+
+/* section label */
+.sl{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#6B7785;margin:24px 0 10px}
+
+/* card */
+.card{background:#fff;border-radius:20px;border:1px solid #DCE5EE;overflow:hidden}
+
+/* row */
+.row{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #DCE5EE;gap:12px}
+.row:last-child{border-bottom:none}
+.row-label{font-size:15px;color:#14253D;flex:1;font-weight:400}
+.row-sub{display:block;font-size:11px;color:#6B7785;margin-top:2px}
+.row-unit{font-size:13px;color:#6B7785;min-width:28px;flex-shrink:0}
+
+/* inputs */
+input[type=text],input[type=number]{
+  border:none;background:#EEF3F8;border-radius:10px;
+  padding:9px 12px;font-family:inherit;font-size:15px;
+  font-weight:500;color:#14253D;outline:none;
+  -webkit-appearance:none;width:110px;text-align:right;
+}
+input[type=text].wide,input[type=number].wide{width:auto;flex:1;min-width:0}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input:focus{box-shadow:0 0 0 2px #85B7EB}
+
+/* toggle */
+.toggle-wrap{position:relative;width:50px;height:28px;flex-shrink:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.toggle-track{position:absolute;inset:0;background:#CBD5DF;border-radius:100px;transition:background .25s}
+.toggle-thumb{position:absolute;width:22px;height:22px;background:white;border-radius:50%;top:3px;left:3px;transition:left .25s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle-wrap.on .toggle-track{background:#185FA5}
+.toggle-wrap.on .toggle-thumb{left:25px}
+
+/* mat grid */
+.mat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mat-card{border:1.5px solid #DCE5EE;background:white;border-radius:12px;padding:16px 14px;
+  cursor:pointer;text-align:left;width:100%;-webkit-tap-highlight-color:transparent;transition:all .2s}
+.mat-card.active{border-color:#185FA5;background:rgba(24,95,165,.08)}
+.mat-card .mat-icon{font-size:22px;margin-bottom:8px}
+.mat-card .mat-name{font-size:15px;font-weight:500;color:#14253D}
+.mat-card.active .mat-name{color:#185FA5}
+.mat-card .mat-sub{font-size:12px;color:#6B7785;margin-top:2px}
+
+/* style grid */
+.style-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.style-card{border:1.5px solid #DCE5EE;background:white;border-radius:12px;padding:12px 8px;
+  cursor:pointer;text-align:center;width:100%;-webkit-tap-highlight-color:transparent;transition:all .2s}
+.style-card.active{border-color:#185FA5;background:rgba(24,95,165,.08)}
+.style-card .sc{font-size:18px;font-weight:600;color:#14253D}
+.style-card.active .sc{color:#185FA5}
+.style-card .sn{font-size:11px;color:#6B7785;margin-top:2px}
+.style-card .ss{font-size:10px;color:#6B7785;margin-top:4px;line-height:1.4}
+
+/* info box */
+.info-box{background:#EEF3F8;border-radius:12px;padding:11px 15px;font-size:13px;color:#3A4652;margin-top:10px}
+
+/* fee chips */
+.fee-row{display:flex;gap:8px;padding-top:10px;width:100%}
+.fee-chip{flex:1;border:1.5px solid #DCE5EE;background:white;border-radius:12px;padding:11px 8px;
+  font-family:inherit;font-size:14px;font-weight:500;color:#6B7785;cursor:pointer;text-align:center;
+  -webkit-tap-highlight-color:transparent;transition:all .2s}
+.fee-chip.active{border-color:#185FA5;color:#185FA5;background:rgba(24,95,165,.08)}
+
+/* result dark panel */
+.result-panel{background:#0C447C;border-radius:20px;overflow:hidden;margin-top:28px}
+.result-top{padding:24px 22px 16px}
+.result-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px}
+.result-amount{font-family:Georgia,serif;font-size:44px;color:white;line-height:1}
+.result-cur{font-family:inherit;font-size:22px;font-weight:300;vertical-align:top;margin-top:5px;display:inline-block;color:#85B7EB}
+.result-rows{padding:0 22px 20px}
+.result-row{display:flex;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.result-row:last-child{border-bottom:none}
+.result-row-label{flex:1;font-size:14px;color:rgba(255,255,255,.55)}
+.result-row-value{font-size:15px;font-weight:500;color:white}
+.result-row.grand .result-row-label{color:white;font-weight:500;font-size:14px}
+.result-row.grand .result-row-value{font-size:17px;font-weight:600}
+
+/* reverse result */
+.rev-panel{background:white;border:1px solid #DCE5EE;border-radius:20px;overflow:hidden;margin-top:28px}
+.rev-header{background:#185FA5;padding:20px 22px}
+.rev-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:4px}
+.rev-amount{font-family:Georgia,serif;font-size:38px;color:white}
+.rev-sub{font-size:13px;color:rgba(255,255,255,.8);margin-top:4px}
+.rev-rows{padding:0 18px}
+.rev-row{display:flex;padding:13px 0;border-bottom:1px solid #DCE5EE}
+.rev-row:last-child{border-bottom:none}
+.rev-row-label{flex:1;font-size:14px;color:#6B7785}
+.rev-row-value{font-size:15px;font-weight:500;color:#14253D}
+
+/* notes */
+textarea{width:100%;background:white;border:1px solid #DCE5EE;border-radius:20px;
+  padding:16px 18px;font-family:inherit;font-size:15px;color:#14253D;
+  resize:none;outline:none;min-height:76px;display:block}
+textarea:focus{box-shadow:0 0 0 2px #85B7EB}
+
+/* action row */
+.action-row{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;border:none;border-radius:12px;padding:15px;font-family:inherit;
+  font-size:15px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-sm{width:52px;flex:none;font-size:18px;background:#DCE5EE;color:#3A4652}
+.btn-stone{background:#DCE5EE;color:#14253D}
+.btn-gold{background:#185FA5;color:white}
+.btn-outline-gold{background:transparent;border:1.5px solid #185FA5;color:#185FA5;
+  width:100%;margin-top:10px;border-radius:12px;padding:15px;font-family:inherit;
+  font-size:15px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* net final client header */
+.client-header{background:#0C447C;border-left:5px solid #C33A3A;border-radius:16px;padding:18px 20px;
+  margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.client-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:4px}
+.client-name{font-size:18px;font-weight:500;color:white}
+.client-name.empty{color:rgba(255,255,255,.3);font-style:italic;font-weight:400}
+.client-date{font-size:12px;color:rgba(255,255,255,.4);margin-top:3px}
+.so-number{font-size:12px;color:#85B7EB;font-weight:600;margin-top:6px;letter-spacing:.02em}
+.tax-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px;text-align:right}
+
+/* net items table */
+.net-table-header{display:grid;grid-template-columns:1fr 86px 32px 64px 26px;
+  gap:6px;padding:10px 14px;border-bottom:1px solid #DCE5EE;background:#EEF3F8}
+.net-col-head{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6B7785}
+.net-col-head.center{text-align:center}
+.net-item{display:grid;grid-template-columns:1fr 86px 32px 64px 26px;
+  gap:6px;padding:12px 14px;align-items:center;border-bottom:1px solid #DCE5EE}
+.net-item:last-child{border-bottom:none}
+.net-color{font-size:14px;font-weight:500;color:#14253D}
+.net-line-total{font-size:11px;color:#6B7785;margin-top:2px}
+.net-dim{font-size:11px;color:#3A4652;line-height:1.4}
+.net-qty,.net-ppsf{font-size:13px;color:#3A4652;text-align:center}
+.net-remove{background:none;border:none;cursor:pointer;font-size:18px;color:#6B7785;
+  padding:0;text-align:center;-webkit-tap-highlight-color:transparent;line-height:1}
+
+/* totals dark */
+.totals-panel{background:#0C447C;border-radius:20px;overflow:hidden;margin-top:16px}
+.totals-rows{padding:20px 22px}
+.totals-row{display:flex;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.totals-row:last-child{border-bottom:none}
+.totals-label{flex:1;font-size:14px;color:rgba(255,255,255,.55)}
+.totals-value{font-size:15px;font-weight:500;color:white}
+.totals-row.grand .totals-label{color:white;font-weight:500}
+.totals-row.grand .totals-value{font-size:18px;font-weight:600}
+
+/* history */
+.h-item{display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #DCE5EE;gap:14px}
+.h-item:last-child{border-bottom:none}
+.h-dot{width:10px;height:10px;border-radius:50%;background:#185FA5;flex-shrink:0}
+.h-info{flex:1}
+.h-name{font-size:14px;font-weight:500;color:#14253D}
+.h-meta{font-size:12px;color:#6B7785;margin-top:2px}
+.h-price{font-size:15px;font-weight:600;color:#185FA5}
+
+/* empty state */
+.empty{padding:32px 18px;text-align:center;color:#6B7785;font-size:14px;line-height:1.8}
+
+/* SO lookup */
+.search-box{width:100%;padding:14px 18px;border:1px solid #DCE5EE;border-radius:16px;
+  background:#fff;font-family:inherit;font-size:15px;color:#14253D;outline:none;margin-bottom:20px}
+input.search-box{width:100%;text-align:left}
+.search-box:focus{box-shadow:0 0 0 2px #85B7EB}
+.so-card{background:#fff;border:1px solid #DCE5EE;border-radius:16px;margin-bottom:10px;overflow:hidden}
+.so-card-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;gap:12px}
+.so-card-id{font-size:15px;font-weight:600;color:#14253D}
+.so-card-meta{font-size:12px;color:#6B7785;margin-top:2px}
+.so-card-total{font-size:16px;font-weight:600;color:#185FA5;flex-shrink:0}
+.so-card-detail{border-top:1px solid #DCE5EE;padding:14px 18px}
+.so-detail-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;
+  border-bottom:1px solid #EEF3F8;font-size:13px;color:#14253D}
+.so-detail-item:last-child{border-bottom:none}
+.so-detail-item span:first-child{flex:1}
+.so-detail-totals{margin-top:6px;padding-top:10px;border-top:1px solid #DCE5EE}
+.so-detail-row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:#3A4652}
+.so-detail-row.grand{font-weight:600;color:#14253D;font-size:14px;padding-top:6px}
+
+/* toast */
+#toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#14253D;color:white;padding:12px 22px;border-radius:100px;
+  font-size:14px;font-weight:500;z-index:999;white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .3s,transform .3s;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* hidden utility */
+.hidden{display:none!important}
+/* quote customer card */
+select.nf-select{border:none;background:#EEF3F8;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:15px;font-weight:500;color:#14253D;outline:none;flex:1;min-width:0;text-align:right;-webkit-appearance:none;appearance:none}
+.nf-addr{flex:1;min-width:0;text-align:right;font-size:13px;line-height:1.45;color:#55606C;white-space:pre-line}
+.nf-addr b{color:#14253D;font-weight:600}
+.nf-warn{color:#b4532a}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-sub" style="color:#C33A3A">Surfaces by Pacific</div>
+      <div class="header-title">Toolkit</div>
+      <div class="brand-tag">Elevating Spaces. Enriching Lives.</div>
+    </div>
+    <img class="brand-logo" src="img/sbp-sig-logo.png" alt="Surfaces by Pacific">
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="quote">Quote</button>
+    <button class="tab-btn" data-tab="reverse">Reverse</button>
+    <button class="tab-btn" data-tab="netfinal">Net Final<span class="tab-badge" id="nf-badge" hidden></span></button>
+    <button class="tab-btn" data-tab="contacts">Contacts</button>
+    <button class="tab-btn" data-tab="lookup">Lookup</button>
+  </div>
+
+  <!-- ═══════════════════ QUOTE ═══════════════════ -->
+  <div id="panel-quote" class="panel active">
+
+    <div class="sl">Client &amp; date</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-label">Client name<small class="row-sub">Appears on Net Final &amp; email</small></div>
+        <input id="q-client" class="wide" type="text" placeholder="e.g. John Smith">
+      </div>
+      <div class="row">
+        <div class="row-label">Quote date</div>
+        <input id="q-date" class="wide" type="text">
+      </div>
+    </div>
+
+    <div class="sl">Material type</div>
+    <div class="mat-grid">
+      <button class="mat-card active" data-mat="quartz" id="q-mat-quartz">
+        <div class="mat-icon">◈</div>
+        <div class="mat-name">Quartz</div>
+        <div class="mat-sub">Engineered stone</div>
+      </button>
+      <button class="mat-card" data-mat="natural" id="q-mat-natural">
+        <div class="mat-icon">◇</div>
+        <div class="mat-name">Natural Stone</div>
+        <div class="mat-sub">Marble, granite &amp; more</div>
+      </button>
+    </div>
+
+    <div id="q-quartz-section">
+      <div class="sl">Quartz style</div>
+      <div class="style-grid">
+        <button class="style-card active" data-style="SJ" id="qs-SJ">
+          <div class="sc">SJ</div><div class="sn">Super Jumbo</div><div class="ss">137" × 79.5"</div>
+        </button>
+        <button class="style-card" data-style="STD" id="qs-STD">
+          <div class="sc">STD</div><div class="sn">Standard</div><div class="ss">129" × 65"</div>
+        </button>
+        <button class="style-card" data-style="REG" id="qs-REG">
+          <div class="sc">REG</div><div class="sn">Regular</div><div class="ss">127" × 64"</div>
+        </button>
+      </div>
+      <div class="info-box" id="q-size-info">Size locked to 137" × 79.5" (Super Jumbo)</div>
+    </div>
+
+    <div id="q-natural-section" class="hidden">
+      <div class="sl">Slab dimensions</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Length<small class="row-sub">Per slab, inches</small></div>
+          <input id="q-length" type="number" inputmode="decimal" placeholder="0">
+          <span class="row-unit">in</span>
+        </div>
+        <div class="row">
+          <div class="row-label">Width<small class="row-sub">Per slab, inches</small></div>
+          <input id="q-width" type="number" inputmode="decimal" placeholder="0">
+          <span class="row-unit">in</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sl">Color name</div>
+    <div class="card">
+      <div class="row" style="flex-wrap:wrap">
+        <div style="display:flex;align-items:center;width:100%;gap:12px;position:relative">
+          <div class="row-label">Color / product name<small class="row-sub">Required for Net Final</small></div>
+          <input id="q-color" class="wide" type="text" placeholder="e.g. Calacatta Gold" autocomplete="off">
+        </div>
+        <div id="q-color-list" class="hidden" style="width:100%;margin-top:10px;max-height:210px;overflow-y:auto;border:1px solid #DCE5EE;border-radius:12px"></div>
+
+        <div class="hidden" id="q-lot-wrap" style="width:100%;padding-top:14px;margin-top:14px;border-top:1px solid #DCE5EE">
+          <div style="display:flex;align-items:center;width:100%;gap:12px">
+            <div class="row-label">Serial / lot number<small class="row-sub">Natural stone only</small></div>
+            <input id="q-lot" class="wide" type="text" placeholder="e.g. LOT-4521">
+          </div>
+        </div>
+
+        <!-- Natural stone: paste photo link -->
+        <div id="q-photo-wrap" style="width:100%;padding-top:14px;margin-top:14px;border-top:1px solid #DCE5EE">
+          <div style="display:flex;align-items:center;width:100%;gap:12px">
+            <div class="row-label">Slab photo<small class="row-sub">Paste image link from live inventory</small></div>
+            <input id="q-photo" class="wide" type="text" placeholder="Paste link…">
+          </div>
+          <div id="q-photo-preview" class="hidden" style="margin-top:12px">
+            <img id="q-photo-img" style="width:100%;border-radius:12px;display:block;background:#EEF3F8" alt="Slab preview">
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+              <div id="q-photo-meta" style="flex:1;font-size:12px;color:#6B7785;line-height:1.5"></div>
+              <button id="q-photo-clear" style="border:none;background:#DCE5EE;color:#3A4652;border-radius:8px;padding:7px 12px;font-family:inherit;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent">Remove</button>
+            </div>
+          </div>
+          <div id="q-photo-error" class="hidden" style="margin-top:10px;font-size:12px;color:#a33;line-height:1.5"></div>
+        </div>
+
+        <!-- Quartz: attach stock images -->
+        <div id="q-stock-wrap" class="hidden" style="width:100%;padding-top:14px;margin-top:14px;border-top:1px solid #DCE5EE">
+          <div style="display:flex;align-items:center;width:100%;gap:12px">
+            <div class="row-label">Attach image?<small class="row-sub">Full slab &amp; close-up</small></div>
+            <div class="toggle-wrap" id="q-stock-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+          </div>
+          <div id="q-stock-preview" class="hidden" style="margin-top:12px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <img id="q-stock-full" style="width:100%;border-radius:10px;display:block;background:#EEF3F8;aspect-ratio:4/3;object-fit:cover" alt="Full slab">
+                <div style="font-size:11px;color:#6B7785;margin-top:5px;text-align:center">Full slab</div>
+              </div>
+              <div>
+                <img id="q-stock-close" style="width:100%;border-radius:10px;display:block;background:#EEF3F8;aspect-ratio:4/3;object-fit:cover" alt="Close up">
+                <div style="font-size:11px;color:#6B7785;margin-top:5px;text-align:center">Close-up</div>
+              </div>
+            </div>
+          </div>
+          <div id="q-stock-msg" class="hidden" style="margin-top:10px;font-size:12px;color:#a33;line-height:1.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sl">Finish &amp; thickness</div>
+    <div class="card">
+      <div class="row" style="flex-wrap:wrap">
+        <div class="row-label" style="width:100%">Material finish</div>
+        <div id="q-finish-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;padding-top:10px">
+          <button class="fee-chip active" data-finish="Polished">Polished</button>
+          <button class="fee-chip" data-finish="Brushed">Brushed</button>
+          <button class="fee-chip" data-finish="Honed">Honed</button>
+          <button class="fee-chip" data-finish="Dual">Dual</button>
+        </div>
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <div class="row-label" style="width:100%">Thickness</div>
+        <div id="q-thick-row" style="display:flex;gap:6px;width:100%;padding-top:10px">
+          <button class="fee-chip hidden" data-thick="1.5CM">1.5 CM</button>
+          <button class="fee-chip" data-thick="2CM">2 CM</button>
+          <button class="fee-chip active" data-thick="3CM">3 CM</button>
+        </div>
+        <div id="q-thick-note" class="hidden" style="width:100%;font-size:11px;color:#6B7785;padding-top:8px">1.5 CM available for this color</div>
+      </div>
+    </div>
+
+    <div class="sl">Pricing</div>
+    <div class="card">
+      <div class="row" style="flex-wrap:wrap">
+        <div class="row-label" style="width:100%">Order type</div>
+        <div id="q-ful-row" style="display:flex;gap:6px;width:100%;padding-top:10px">
+          <button class="fee-chip active" data-ful="delivery">Delivery</button>
+          <button class="fee-chip" data-ful="pickup">Pickup</button>
+        </div>
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <div class="row-label" style="width:100%">Rate<small class="row-sub">Set by order type, tap to override</small></div>
+        <div id="q-rate-row" style="display:flex;gap:6px;width:100%;padding-top:10px">
+          <button class="fee-chip active" data-rate="single">Single</button>
+          <button class="fee-chip" data-rate="bundle">Bundle</button>
+        </div>
+        <div id="q-rate-note" class="hidden" style="width:100%;font-size:11px;color:#6B7785;padding-top:8px"></div>
+      </div>
+      <div class="row">
+        <div class="row-label">Price per sqft<small class="row-sub">Suggested, always editable</small></div>
+        <span style="font-size:13px;color:#185FA5;margin-right:-4px;flex-shrink:0">$</span>
+        <input id="q-ppsf" type="number" inputmode="decimal" placeholder="0.00">
+        <span class="row-unit">/ ft²</span>
+      </div>
+      <div class="row">
+        <div class="row-label">Quantity</div>
+        <input id="q-qty" type="number" inputmode="numeric" placeholder="1" value="1">
+        <span class="row-unit">slabs</span>
+      </div>
+    </div>
+
+    <div class="sl">Extras &amp; fees</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-label">Tax applicable<small class="row-sub">8.25% sales tax</small></div>
+        <div class="toggle-wrap" id="q-tax-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+      </div>
+      <div class="row" id="q-delivery-row" style="flex-wrap:wrap">
+        <div style="display:flex;align-items:center;width:100%;gap:12px">
+          <div class="row-label">Delivery fee<small class="row-sub">Flat amount, you set it</small></div>
+          <div class="toggle-wrap" id="q-del-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+        </div>
+        <div class="fee-row hidden" id="q-fee-row" style="align-items:center">
+          <div class="row-label" style="flex:1">Delivery fee</div>
+          <span style="font-size:13px;color:#185FA5;margin-right:-4px;flex-shrink:0">$</span>
+          <input id="q-del-fee" type="number" inputmode="decimal" placeholder="Amount" value="">
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-label">Card payment<small class="row-sub">3% card processing fee</small></div>
+        <div class="toggle-wrap" id="q-txn-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+      </div>
+    </div>
+
+    <!-- Quote result -->
+    <div class="result-panel hidden" id="q-result">
+      <div class="result-top">
+        <div class="result-eyebrow">Grand Total</div>
+        <div class="result-amount"><span class="result-cur">$</span><span id="q-grand-display">0</span></div>
+      </div>
+      <div class="result-rows" id="q-result-rows"></div>
+    </div>
+
+    <div class="sl">Notes</div>
+    <textarea id="q-notes" placeholder="Project details, special instructions…" rows="3"></textarea>
+
+    <div class="action-row">
+      <button class="btn btn-sm" id="q-reset">↺</button>
+      <button class="btn btn-stone" id="q-copy">Copy</button>
+      <button class="btn btn-stone" id="q-save">Save</button>
+    </div>
+    <button class="btn-outline-gold" id="q-add-net">+ Add to Net Final</button>
+  </div>
+
+  <!-- ═══════════════════ REVERSE ═══════════════════ -->
+  <div id="panel-reverse" class="panel">
+
+    <div class="sl">Material type</div>
+    <div class="mat-grid">
+      <button class="mat-card active" id="r-mat-quartz">
+        <div class="mat-icon">◈</div><div class="mat-name">Quartz</div><div class="mat-sub">Engineered stone</div>
+      </button>
+      <button class="mat-card" id="r-mat-natural">
+        <div class="mat-icon">◇</div><div class="mat-name">Natural Stone</div><div class="mat-sub">Marble, granite &amp; more</div>
+      </button>
+    </div>
+
+    <div id="r-quartz-section">
+      <div class="sl">Quartz style</div>
+      <div class="style-grid">
+        <button class="style-card active" data-style="SJ" id="rs-SJ">
+          <div class="sc">SJ</div><div class="sn">Super Jumbo</div><div class="ss">137" × 79.5"</div>
+        </button>
+        <button class="style-card" data-style="STD" id="rs-STD">
+          <div class="sc">STD</div><div class="sn">Standard</div><div class="ss">129" × 65"</div>
+        </button>
+        <button class="style-card" data-style="REG" id="rs-REG">
+          <div class="sc">REG</div><div class="sn">Regular</div><div class="ss">127" × 64"</div>
+        </button>
+      </div>
+      <div class="info-box" id="r-size-info">Size locked to 137" × 79.5" (Super Jumbo)</div>
+    </div>
+
+    <div id="r-natural-section" class="hidden">
+      <div class="sl">Slab dimensions</div>
+      <div class="card">
+        <div class="row">
+          <div class="row-label">Length<small class="row-sub">Per slab, inches</small></div>
+          <input id="r-length" type="number" inputmode="decimal" placeholder="0">
+          <span class="row-unit">in</span>
+        </div>
+        <div class="row">
+          <div class="row-label">Width<small class="row-sub">Per slab, inches</small></div>
+          <input id="r-width" type="number" inputmode="decimal" placeholder="0">
+          <span class="row-unit">in</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sl">Known price</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-label">Price per slab<small class="row-sub">What you know / paid</small></div>
+        <span style="font-size:13px;color:#185FA5;margin-right:-4px;flex-shrink:0">$</span>
+        <input id="r-price" type="number" inputmode="decimal" placeholder="0.00">
+      </div>
+      <div class="row">
+        <div class="row-label">Price includes tax?<small class="row-sub">8.25% will be backed out</small></div>
+        <div class="toggle-wrap" id="r-tax-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+      </div>
+    </div>
+
+    <div class="rev-panel hidden" id="r-result">
+      <div class="rev-header">
+        <div class="rev-eyebrow">Price per sqft</div>
+        <div class="rev-amount">$<span id="r-ppsf-display">0.00</span></div>
+        <div class="rev-sub" id="r-sub-label"></div>
+      </div>
+      <div class="rev-rows" id="r-result-rows"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ HISTORY ═══════════════════ -->
+
+  <!-- ═══════════════════ NET FINAL ═══════════════════ -->
+  <div id="panel-netfinal" class="panel">
+    <div class="client-header">
+      <div>
+        <div class="client-eyebrow">Quote for</div>
+        <div class="client-name empty" id="nf-client-display">No client set</div>
+        <div class="client-date" id="nf-date-display"></div>
+        <div class="so-number" id="nf-so-display">Quote # —</div>
+      </div>
+      <div>
+        <div class="tax-label" id="nf-tax-label">Tax (8.25%)</div>
+        <div class="toggle-wrap" id="nf-tax-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+      </div>
+    </div>
+
+    <div class="sl">Customer</div>
+    <div class="card">
+      <div class="row">
+        <div class="row-label">Customer<small class="row-sub" id="nf-book-hint">From your contact list</small><small class="row-sub"><a href="#" id="nf-new-cust" style="color:#185FA5">+ New customer</a></small></div>
+        <input id="nf-cust" class="wide" type="text" list="nf-cust-list" placeholder="Type a company" autocomplete="off">
+        <datalist id="nf-cust-list"></datalist>
+      </div>
+      <div class="row">
+        <div class="row-label">Contact</div>
+        <select id="nf-contact" class="wide nf-select"><option value="">No contact</option></select>
+      </div>
+      <div class="row">
+        <div class="row-label">Ship to</div>
+        <select id="nf-shipto" class="wide nf-select"><option value="billing">Same as Bill To</option></select>
+      </div>
+      <div class="row" style="align-items:flex-start">
+        <div class="row-label">Addresses</div>
+        <div id="nf-addr" class="nf-addr">Pick a customer</div>
+      </div>
+      <div class="row">
+        <div class="row-label">Project / PO<small class="row-sub">Leave blank if they're shopping around</small></div>
+        <input id="nf-project" class="wide" type="text" placeholder="e.g. Shillings">
+      </div>
+      <div class="row">
+        <div class="row-label">Client code<small class="row-sub">Used in the quote number</small></div>
+        <input id="nf-code" class="wide" type="text" placeholder="e.g. WGD" maxlength="10">
+      </div>
+      <div class="row">
+        <div class="row-label">Sales rep<small class="row-sub">Remembered on this device</small></div>
+        <input id="nf-rep" class="wide" type="text" placeholder="e.g. AP / GG">
+      </div>
+      <div class="row">
+        <div class="row-label">Payment terms</div>
+        <input id="nf-terms" class="wide" type="text" placeholder="e.g. Cheque on delivery">
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <div style="display:flex;align-items:center;width:100%;gap:12px">
+          <div class="row-label">Delivery fee<small class="row-sub">Flat amount, you set it</small></div>
+          <div class="toggle-wrap" id="nf-del-toggle"><div class="toggle-track"></div><div class="toggle-thumb"></div></div>
+        </div>
+        <div class="fee-row hidden" id="nf-fee-row" style="align-items:center">
+          <div class="row-label" style="flex:1">Delivery fee</div>
+          <span style="font-size:13px;color:#185FA5;margin-right:-4px;flex-shrink:0">$</span>
+          <input id="nf-del-fee" type="number" inputmode="decimal" placeholder="Amount" value="">
+        </div>
+      </div>
+    </div>
+
+    <div id="nf-empty" class="card">
+      <div class="empty">No items yet.<br>Go to Quote, enter a color name<br>and tap "+ Add to Net Final".</div>
+    </div>
+
+    <div id="nf-table" class="hidden">
+      <div class="card">
+        <div class="net-table-header">
+          <div class="net-col-head">Color</div>
+          <div class="net-col-head">Dimensions</div>
+          <div class="net-col-head center">Qty</div>
+          <div class="net-col-head center">$/ft²</div>
+          <div></div>
+        </div>
+        <div id="nf-items"></div>
+      </div>
+      <div class="totals-panel">
+        <div class="totals-rows">
+          <div class="totals-row" id="nf-row-subtotal">
+            <span class="totals-label">Material subtotal</span>
+            <span class="totals-value" id="nf-subtotal">$0.00</span>
+          </div>
+          <div class="totals-row hidden" id="nf-row-del">
+            <span class="totals-label">Delivery fee</span>
+            <span class="totals-value" id="nf-del-amt">$0.00</span>
+          </div>
+          <div class="totals-row hidden" id="nf-row-tax">
+            <span class="totals-label">Tax (8.25%)</span>
+            <span class="totals-value" id="nf-tax-amt">$0.00</span>
+          </div>
+          <div class="totals-row grand">
+            <span class="totals-label">Total</span>
+            <span class="totals-value" id="nf-total">$0.00</span>
+          </div>
+        </div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-stone" id="nf-clear">Clear all</button>
+        <button class="btn btn-gold" id="nf-email">Make quote PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ CONTACTS ═══════════════════ -->
+  <div id="panel-contacts" class="panel">
+    <iframe id="contacts-frame" class="contacts-frame" src="contacts.html" title="Contacts"></iframe>
+  </div>
+
+  <!-- ═══════════════════ SO LOOKUP ═══════════════════ -->
+  <div id="panel-lookup" class="panel">
+    <input id="lookup-search" class="search-box" type="text" placeholder="Search by quote # or client name…">
+
+    <div id="lookup-empty" class="card">
+      <div class="empty">No quotes yet.<br>Quotes are saved here automatically<br>when you tap "Make quote PDF".</div>
+    </div>
+
+    <div id="lookup-list"></div>
+
+    <button class="btn btn-stone hidden" id="lookup-clear-btn" style="width:100%;margin-top:14px;border-radius:12px">Clear lookup history</button>
+  </div>
+
+    <div class="sl">Saved calculations</div>
+    <div class="card" id="history-list">
+      <div class="empty">No saved quotes yet.<br>Calculate and tap "Save."</div>
+    </div>
+    <button class="btn btn-stone hidden" id="clear-history-btn" style="width:100%;margin-top:14px;border-radius:12px">Clear all history</button>
+
+</div>
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   ▼▼▼  QUARTZ PROGRAM COLORS  ▼▼▼
+
+   n = name        g = price group
+   c = available combos, written as  SIZE:THICKNESS
+   f = finishes, ONLY if the color differs from the default.
+       Omit = Polished.
+   d = true if discontinued / limited edition
+
+   Everything here is a HELPER, never a restriction. Any name can be
+   typed by hand, any size/thickness combo can be chosen. Mismatches
+   show a soft note, they never block the quote.
+
+   IMAGE FILENAMES ARE AUTOMATIC — lowercase the name, swap spaces
+   for hyphens, drop punctuation, then add -full.jpg / -close.jpg
+     "Calacatta Gold"  ->  img/calacatta-gold-full.jpg
+                           img/calacatta-gold-close.jpg
+   Upload files with those names to an  img  folder and they appear.
+   Type  slabFiles()  in the browser console to print the full list.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════
+   ▼▼▼  LIST PRICES BY GROUP  ▼▼▼
+
+   Two numbers per group: single and bundle, in $ per sqft.
+   These are the 3CM prices — thinner material is discounted below.
+
+   Pickup   -> bundle price.
+   Delivery -> single price.
+   Quantity does not affect this. The rep can always override the
+   rate chips, and the price field is always editable.
+   ═══════════════════════════════════════════════════════════════ */
+
+const GROUP_PRICES = {
+  /* updated Sep 18, 2026 */
+  0: { single:16.85, bundle:14.65 },
+  1: { single:18.85, bundle:15.65 },
+  2: { single:20.85, bundle:17.65 },
+  3: { single:22.85, bundle:19.65 },
+  4: { single:26.85, bundle:22.65 },
+  5: { single:28.65, bundle:24.65 },
+  6: { single:30.85, bundle:26.65 },
+  7: { single:34.85, bundle:30.65 },
+  8: { single:36.85, bundle:32.65 },
+};
+
+/* sales tax rate — change this one line when the rate moves */
+const TAX_RATE  = 0.0825;
+const TAX_LABEL = '8.25%';
+const CARD_FEE  = 0.03;
+
+/* thickness discount off the 3CM list price, $ per sqft */
+const THICK_ADJUST = {
+  '3CM':    0,
+  '2CM':   -1,
+  '1.5CM': -2,
+};
+
+/* ▲▲▲  END OF PRICE TABLE  ▲▲▲ */
+
+const QUARTZ_COLORS = [
+  /* Group 0 */
+  { n:"Arva White",         g:0, c:["SJ:2CM","SJ:3CM","STD:1.5CM"] },
+  { n:"Carrara Verna",      g:0, c:["STD:2CM","STD:3CM"] },
+  { n:"Classic Gray",       g:0, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Pebbles Ice",        g:0, c:["SJ:2CM","SJ:3CM","STD:3CM","STD:1.5CM"] },
+  { n:"White Blizzard",     g:0, c:["SJ:2CM","SJ:3CM"] },
+
+  /* Group 1 */
+  { n:"Antique Gray",       g:1, c:["STD:3CM"] },
+  { n:"Carrara Cloud",      g:1, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Carrara Royale",     g:1, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Carrara Venatino",   g:1, c:["SJ:3CM"] },
+  { n:"Pacific Sicilia",    g:1, c:["STD:2CM","STD:3CM"] },
+  { n:"Star Cluster",       g:1, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Toffee Lite",        g:1, c:["STD:3CM"] },
+
+  /* Group 2 */
+  { n:"Bear Hug",           g:2, c:["STD:3CM"] },
+  { n:"Calacatta Lugano",   g:2, c:["STD:3CM"] },
+  { n:"Dior White",         g:2, c:["STD:3CM"] },
+  { n:"Heart Of Gold",      g:2, c:["STD:3CM"] },
+  { n:"Super White",        g:2, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Warm & Fuzzy",       g:2, c:["STD:3CM"] },
+
+  /* Group 3 */
+  { n:"Calacatta Miracle",  g:3, c:["STD:3CM"] },
+  { n:"Omega White",        g:3, c:["STD:3CM"] },
+  { n:"Sky's The Limit",    g:3, c:["STD:3CM"] },
+
+  /* Group 4 */
+  { n:"Alabaster",          g:4, c:["SJ:3CM"] },
+  { n:"Caterina",           g:4, c:["SJ:3CM"] },
+
+  /* Group 5 */
+  { n:"Perfectly Fabulous", g:5, c:["REG:3CM"] },
+  { n:"Blanca Storm",       g:5, c:["SJ:3CM"] },
+  { n:"Calacatta Plazo Lite", g:5, c:["REG:2CM","REG:3CM"] },
+  { n:"Larger Than Life",   g:5, c:["REG:3CM"] },
+
+  /* Group 6 */
+  { n:"Calacatta Gold",     g:6, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Coastal Tide",       g:6, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Fern",               g:6, c:["SJ:3CM"] },
+  { n:"Iris Grey",          g:6, c:["SJ:3CM"] },
+  { n:"Alabaster Noir",     g:6, c:["SJ:3CM"] },
+  { n:"Winter Fresh Concrete Finish",   g:6, c:["REG:3CM"], f:["Brushed"] },
+  { n:"Pacific Gravitas Concrete Finish", g:6, c:["REG:3CM"], f:["Brushed"] },
+
+  /* Group 7 */
+  { n:"Aureate",            g:7, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Banyan",             g:7, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Bellagio",           g:7, c:["SJ:3CM"] },
+  { n:"Costa",              g:7, c:["SJ:3CM"] },
+  { n:"Honeydew",           g:7, c:["SJ:2CM","SJ:3CM"] },
+  { n:"Ikos",               g:7, c:["SJ:3CM"], f:["Honed"] },
+
+  /* Group 8 */
+  { n:"French Vanilla",     g:8, c:["SJ:3CM"] },
+  { n:"Driftwood",          g:8, c:["SJ:3CM"] },
+  { n:"Larvik",             g:8, c:["SJ:3CM"] },
+  { n:"Ruskin",             g:8, c:["SJ:3CM"] },
+  { n:"Venus Glow",         g:8, c:["SJ:3CM"] },
+  { n:"Taj Vein",           g:8, c:["SJ:3CM"], f:["Polished","Brushed"] },
+];
+
+/* ▲▲▲  END OF COLOR LIST  ▲▲▲ */
+
+function slug(s){
+  return s.toLowerCase().replace(/&/g,'').replace(/['’]/g,'')
+          .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+}
+function colorImages(c){
+  const s = slug(c.n);
+  return { full:`img/${s}-full.jpg`, close:`img/${s}-close.jpg` };
+}
+function slabFiles(){
+  console.log(QUARTZ_COLORS.map(c=>{
+    const i=colorImages(c); return i.full+'\n'+i.close;
+  }).join('\n'));
+}
+
+
+/* ── Constants ── */
+const STYLES = {
+  SJ:  { label:'Super Jumbo', w:137,   h:79.5 },
+  STD: { label:'Standard',   w:129,   h:65   },
+  REG: { label:'Regular',    w:127,   h:64   },
+};
+const money  = n => '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sqft   = n => n.toFixed(2) + ' ft²';
+const in2ft2 = (l,w) => (l*w)/144;
+const today  = () => new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const $      = id => document.getElementById(id);
+const load   = key => { try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null} };
+const save   = (key,val) => localStorage.setItem(key, JSON.stringify(val));
+
+/* ── Serial number generator: SO-MMDDYY-## (daily counter) ── */
+function pad(n, len=2){ return String(n).padStart(len,'0'); }
+function dateStub(d){
+  return pad(d.getMonth()+1) + pad(d.getDate()) + pad(d.getFullYear()%100);
+}
+function generateSerial(){
+  const stub = dateStub(new Date());
+  let log = load('sbpSerialLog') || {date:'', count:0};
+  if(log.date !== stub) log = {date:stub, count:0};
+  log.count += 1;
+  save('sbpSerialLog', log);
+  return `SO-${stub}-${pad(log.count)}`;
+}
+
+/* ── State ── */
+let qMat      = 'quartz';
+let qStyle    = 'SJ';
+let qTax      = false;
+let qDel      = false;
+let qTxn      = false;
+let rMat      = 'quartz';
+let rStyle    = 'SJ';
+let rTaxInc   = false;
+let nfTax     = false;
+let netItems  = load('sbpNF') || [];
+let history   = load('sbpH')  || [];
+let currentSO = load('sbpCurrentSO') || null;
+let soArchive = load('sbpSOArchive') || [];
+let qFinish   = 'Polished';
+let qThick    = '3CM';
+let qStockOn  = false;
+let qStockColor  = null;
+let qFul         = 'delivery';
+let qRate        = 'single';
+let qRateManual  = false;
+let qPriceEdited = false;
+
+/* ── Toast ── */
+let toastTimer;
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2300);
+}
+
+/* ── Init ── */
+$('q-date').value = today();
+
+/* ── Tabs ── */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    $('panel-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='netfinal'){ updateNFClientHeader(); renderNetFinal(); }
+    if(btn.dataset.tab==='lookup') renderHistory();
+    if(btn.dataset.tab==='contacts') sizeContacts();
+    if(btn.dataset.tab==='netfinal' && typeof loadBook==='function'){ loadBook(); refreshCustomer(); }
+    if(btn.dataset.tab==='lookup') renderLookup($('lookup-search').value.trim());
+  });
+});
+
+/* ── Toggle helper ── */
+function makeToggle(id, callback){
+  const el = $(id);
+  el.addEventListener('click', ()=>{
+    el.classList.toggle('on');
+    callback(el.classList.contains('on'));
+  });
+}
+
+/* ── Quote toggles ── */
+makeToggle('q-tax-toggle', v=>{ qTax=v; calcQuote(); });
+makeToggle('q-del-toggle', v=>{
+  qDel=v;
+  $('q-fee-row').classList.toggle('hidden',!v);
+  calcQuote();
+});
+makeToggle('q-txn-toggle', v=>{ qTxn=v; calcQuote(); });
+
+$('q-del-fee').addEventListener('input', calcQuote);
+
+/* ── Quote material ── */
+document.querySelectorAll('#panel-quote .mat-card').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    qMat = btn.dataset.mat;
+    $('q-mat-quartz').classList.toggle('active', qMat==='quartz');
+    $('q-mat-natural').classList.toggle('active', qMat==='natural');
+    $('q-quartz-section').classList.toggle('hidden', qMat!=='quartz');
+    $('q-natural-section').classList.toggle('hidden', qMat!=='natural');
+    $('q-lot-wrap').classList.toggle('hidden', qMat!=='natural');
+    $('q-photo-wrap').classList.toggle('hidden', qMat!=='natural');
+    $('q-stock-wrap').classList.toggle('hidden', qMat!=='quartz');
+    $('q-color-list').classList.add('hidden');
+    $('q-color').placeholder = qMat==='quartz' ? 'Type or pick a color…' : 'e.g. Taj Mahal';
+    refreshThickness();
+    refreshNotes();
+    refreshStock();
+    applyListPrice();
+  });
+});
+
+/* ── Quote style ── */
+document.querySelectorAll('#q-quartz-section .style-card').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    qStyle = btn.dataset.style;
+    document.querySelectorAll('#q-quartz-section .style-card').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const s = STYLES[qStyle];
+    $('q-size-info').textContent = `Size locked to ${s.w}" × ${s.h}" (${s.label})`;
+    refreshNotes();
+    calcQuote();
+  });
+});
+
+/* ── Quote inputs ── */
+$('q-ppsf').addEventListener('input', ()=>{
+  qPriceEdited = true;
+  applyListPrice();
+});
+['q-qty','q-length','q-width'].forEach(id=>$(id).addEventListener('input', calcQuote));
+
+/* ── Reverse toggles ── */
+makeToggle('r-tax-toggle', v=>{ rTaxInc=v; calcReverse(); });
+
+document.querySelectorAll('#panel-reverse .mat-card').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    rMat = btn.id==='r-mat-quartz' ? 'quartz' : 'natural';
+    $('r-mat-quartz').classList.toggle('active', rMat==='quartz');
+    $('r-mat-natural').classList.toggle('active', rMat==='natural');
+    $('r-quartz-section').classList.toggle('hidden', rMat!=='quartz');
+    $('r-natural-section').classList.toggle('hidden', rMat!=='natural');
+    calcReverse();
+  });
+});
+
+document.querySelectorAll('#r-quartz-section .style-card').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    rStyle = btn.dataset.style;
+    document.querySelectorAll('#r-quartz-section .style-card').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const s = STYLES[rStyle];
+    $('r-size-info').textContent = `Size locked to ${s.w}" × ${s.h}" (${s.label})`;
+    calcReverse();
+  });
+});
+
+['r-price','r-length','r-width'].forEach(id=>$(id).addEventListener('input', calcReverse));
+
+/* ── Net Final tax toggle ── */
+makeToggle('nf-tax-toggle', v=>{ nfTax=v; renderNetFinal(); });
+
+/* ── Dims helpers ── */
+function getQDims(){
+  if(qMat==='quartz') return {l:STYLES[qStyle].w, h:STYLES[qStyle].h};
+  return {l:parseFloat($('q-length').value)||0, h:parseFloat($('q-width').value)||0};
+}
+function getRDims(){
+  if(rMat==='quartz') return {l:STYLES[rStyle].w, h:STYLES[rStyle].h};
+  return {l:parseFloat($('r-length').value)||0, h:parseFloat($('r-width').value)||0};
+}
+
+/* ── Quote calc ── */
+function calcQuote(){
+  const {l,h} = getQDims();
+  const ppsf  = parseFloat($('q-ppsf').value)||0;
+  const qty   = parseInt($('q-qty').value)||1;
+  if(!l||!h||!ppsf){ $('q-result').classList.add('hidden'); return; }
+
+  const areaSlab  = in2ft2(l,h);
+  const areaTotal = areaSlab*qty;
+  const preTax    = areaTotal*ppsf;
+  const taxAmt    = qTax ? preTax*TAX_RATE : 0;
+  const withTax   = preTax+taxAmt;
+  const delFee    = parseFloat($('q-del-fee').value)||0;
+  const delAmt    = qDel ? delFee : 0;
+  const withDel   = withTax+delAmt;
+  const txnAmt    = qTxn ? withDel*CARD_FEE : 0;
+  const grand     = withDel+txnAmt;
+
+  $('q-grand-display').textContent = Math.round(grand).toLocaleString('en-US');
+
+  const rows = [
+    {l:'Area per slab',        v:sqft(areaSlab),   show:true},
+    {l:'Total area',           v:sqft(areaTotal),  show:true},
+    {l:'Price before tax',     v:money(preTax),    show:true},
+    {l:`Tax (${TAX_LABEL})`,    v:money(taxAmt),    show:qTax},
+    {l:'Price with tax',       v:money(withTax),   show:qTax},
+    {l:'Delivery fees',        v:money(delAmt),    show:qDel},
+    {l:'Price with delivery',  v:money(withDel),   show:qDel},
+    {l:'Card fee (3%)',        v:money(txnAmt),    show:qTxn},
+  ].filter(r=>r.show);
+
+  $('q-result-rows').innerHTML = rows.map(r=>`
+    <div class="result-row">
+      <span class="result-row-label">${r.l}</span>
+      <span class="result-row-value">${r.v}</span>
+    </div>
+  `).join('') + `
+    <div class="result-row grand">
+      <span class="result-row-label">Grand total</span>
+      <span class="result-row-value">${money(grand)}</span>
+    </div>`;
+
+  $('q-result').classList.remove('hidden');
+
+  // store for copy/save
+  $('q-result').dataset.grand     = grand;
+  $('q-result').dataset.preTax    = preTax;
+  $('q-result').dataset.taxAmt    = taxAmt;
+  $('q-result').dataset.withTax   = withTax;
+  $('q-result').dataset.delAmt    = delAmt;
+  $('q-result').dataset.withDel   = withDel;
+  $('q-result').dataset.txnAmt    = txnAmt;
+}
+
+/* ── Reverse calc ── */
+function calcReverse(){
+  const {l,h} = getRDims();
+  const ps    = parseFloat($('r-price').value)||0;
+  if(!l||!h||!ps){ $('r-result').classList.add('hidden'); return; }
+
+  const area      = in2ft2(l,h);
+  const base      = rTaxInc ? ps/(1+TAX_RATE) : ps;
+  const taxRemoved= rTaxInc ? ps-base : 0;
+  const ppsf      = base/area;
+
+  $('r-ppsf-display').textContent = ppsf.toFixed(2);
+  $('r-sub-label').textContent    = rMat==='quartz'
+    ? `Quartz ${rStyle} — ${STYLES[rStyle].w}"×${STYLES[rStyle].h}"`
+    : `Natural Stone — ${$('r-length').value||'?'}"×${$('r-width').value||'?'}"`;
+
+  let html = `
+    <div class="rev-row"><span class="rev-row-label">Slab area</span><span class="rev-row-value">${sqft(area)}</span></div>`;
+  if(rTaxInc) html += `
+    <div class="rev-row"><span class="rev-row-label">Tax removed (${TAX_LABEL})</span><span class="rev-row-value">${money(taxRemoved)}</span></div>`;
+  html += `
+    <div class="rev-row"><span class="rev-row-label">Base price (excl. tax)</span><span class="rev-row-value">${money(base)}</span></div>
+    <div class="rev-row"><span class="rev-row-label">Price per sqft</span><span class="rev-row-value">${money(ppsf)} / ft²</span></div>`;
+
+  $('r-result-rows').innerHTML = html;
+  $('r-result').classList.remove('hidden');
+}
+
+/* ── Net Final ── */
+function updateNFClientHeader(){
+  const cn = ($('nf-cust') && $('nf-cust').value.trim()) || $('q-client').value.trim();
+  const el = $('nf-client-display');
+  if(cn){ el.textContent=cn; el.classList.remove('empty'); }
+  else  { el.textContent='No client set'; el.classList.add('empty'); }
+  $('nf-date-display').textContent = $('q-date').value || today();
+  $('nf-so-display').textContent = 'Quote # ' + (currentSO || previewQuoteNo());
+}
+
+function renderNetFinal(){
+  const hasItems = netItems.length>0;
+  $('nf-empty').classList.toggle('hidden', hasItems);
+  $('nf-table').classList.toggle('hidden', !hasItems);
+  if(!hasItems) return;
+
+  const t     = nfTotals();
+  const sub   = t.sub, taxAmt = t.tax, total = t.total;
+
+  $('nf-items').innerHTML = netItems.map(item=>{
+    const lineTotal = in2ft2(item.l,item.h)*item.qty*item.ppsf;
+    const spec = [item.finish, item.thick, item.rate?(item.rate==='bundle'?'Bundle':'Single'):''].filter(Boolean).join(' · ');
+    return `<div class="net-item" data-id="${item.id}">
+      <div style="display:flex;gap:10px;align-items:center">
+        ${item.photo?`<img src="${item.photo}" style="width:44px;height:32px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#EEF3F8" onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace(/\\.jpg$/,'.png')}else{this.style.display='none'}">`:''}
+        ${item.photo2?`<img src="${item.photo2}" style="width:30px;height:32px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#EEF3F8" onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace(/\\.jpg$/,'.png')}else{this.style.display='none'}">`:''}
+        <div style="min-width:0">
+          <div class="net-color">${item.color}</div>
+          ${spec?`<div class="net-line-total" style="color:#6B7785">${spec}</div>`:''}
+          ${item.lot?`<div class="net-line-total" style="color:#6B7785">Lot: ${item.lot}</div>`:''}
+          <div class="net-line-total">${money(lineTotal)}</div>
+        </div>
+      </div>
+      <div class="net-dim">${item.dimLabel}</div>
+      <div class="net-qty">${item.qty}</div>
+      <div class="net-ppsf">$${item.ppsf.toFixed(2)}</div>
+      <button class="net-remove" data-id="${item.id}">×</button>
+    </div>`;
+  }).join('');
+
+  // attach remove listeners fresh
+  document.querySelectorAll('.net-remove').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = parseInt(btn.dataset.id);
+      netItems = netItems.filter(i=>i.id!==id);
+      save('sbpNF', netItems);
+      renderNetFinal();
+    });
+  });
+
+  $('nf-subtotal').textContent = money(t.mat);
+  $('nf-row-del').classList.toggle('hidden', !t.del);
+  $('nf-del-amt').textContent = money(t.del);
+  $('nf-row-tax').classList.toggle('hidden', !nfTax);
+  $('nf-tax-amt').textContent  = money(taxAmt);
+  $('nf-total').textContent    = money(total);
+}
+
+/* ── Slab photo: parse + preview ── */
+const S3_BASE = 'https://s3.us-east-1.amazonaws.com/pgusa-sps-files/';
+
+function parseSlabLink(raw){
+  let s = (raw||'').trim();
+  if(!s) return null;
+  s = s.replace(/^["']|["']$/g,'');
+
+  let url = null, file = s;
+  if(/^https?:\/\//i.test(s)){
+    url = s;
+    try { file = decodeURIComponent(new URL(s).pathname.split('/').pop()||''); }
+    catch(e){ file = s.split('/').pop().split('?')[0]; }
+  } else if(/\.(jpe?g|png|webp)$/i.test(s)){
+    file = s;
+    url  = S3_BASE + encodeURIComponent(s);
+  } else {
+    return null;
+  }
+
+  if(!/\.(jpe?g|png|webp)$/i.test(file)) return null;
+
+  const stem  = file.replace(/\.(jpe?g|png|webp)$/i,'');
+  const block  = (stem.match(/Block[_-]?([A-Za-z0-9]+)/i)  || [])[1] || '';
+  const bundle = (stem.match(/Bundle[_-]?([A-Za-z0-9]+)/i) || [])[1] || '';
+
+  let name = '';
+  const m = stem.match(/^SBP[_-](.+?)[_-](?:Block|BLOCK)/i);
+  if(m){
+    name = m[1]
+      .replace(/[_-]+/g,' ')
+      .replace(/(\d+(?:\.\d+)?)\s*cm/ig,' $1cm')
+      .replace(/([a-z])([A-Z])/g,'$1 $2')
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+  return { url, file, block, bundle, name };
+}
+
+let qPhoto = null;
+
+function renderPhoto(){
+  const prev = $('q-photo-preview'), err = $('q-photo-error');
+  if(!qPhoto){ prev.classList.add('hidden'); return; }
+  $('q-photo-img').src = qPhoto.url;
+  const bits = [];
+  if(qPhoto.block)  bits.push('Block ' + qPhoto.block);
+  if(qPhoto.bundle) bits.push('Bundle ' + qPhoto.bundle);
+  $('q-photo-meta').textContent = bits.length ? bits.join(' · ') : 'Photo attached';
+  prev.classList.remove('hidden');
+  err.classList.add('hidden');
+}
+
+function handlePhotoInput(){
+  const raw = $('q-photo').value.trim();
+  const err = $('q-photo-error');
+  if(!raw){ qPhoto=null; $('q-photo-preview').classList.add('hidden'); err.classList.add('hidden'); return; }
+
+  const p = parseSlabLink(raw);
+  if(!p){
+    qPhoto = null;
+    $('q-photo-preview').classList.add('hidden');
+    err.textContent = "That doesn't look like an image link. Right-click the slab photo in live inventory and choose Copy Image Address.";
+    err.classList.remove('hidden');
+    return;
+  }
+  qPhoto = p;
+  renderPhoto();
+
+  // auto-fill lot field for natural stone if empty
+  if(qMat==='natural' && !$('q-lot').value.trim() && (p.block||p.bundle)){
+    const parts=[];
+    if(p.block)  parts.push('Block ' + p.block);
+    if(p.bundle) parts.push('Bundle ' + p.bundle);
+    $('q-lot').value = parts.join(' / ');
+    showToast('Lot number filled from photo');
+  }
+  // suggest color name if empty
+  if(!$('q-color').value.trim() && p.name){
+    $('q-color').value = p.name;
+  }
+}
+
+$('q-photo').addEventListener('input', handlePhotoInput);
+$('q-photo').addEventListener('paste', ()=>setTimeout(handlePhotoInput,0));
+$('q-photo-img').addEventListener('error', ()=>{
+  $('q-photo-preview').classList.add('hidden');
+  const err=$('q-photo-error');
+  err.textContent = "Couldn't load that image. Check the link opens in a browser tab.";
+  err.classList.remove('hidden');
+});
+$('q-photo-clear').addEventListener('click', ()=>{
+  qPhoto=null; $('q-photo').value='';
+  $('q-photo-preview').classList.add('hidden');
+  $('q-photo-error').classList.add('hidden');
+});
+
+function findQuartzColor(nameRaw){
+  let n = (nameRaw||'').trim().toLowerCase();
+  if(!n) return null;
+  n = n.replace(/\s*(super jumbo|sj|standard|std|regular|reg)\s*$/i,'').trim();
+  n = n.replace(/\s*\d+(\.\d+)?\s*cm\s*$/i,'').trim();
+  return QUARTZ_COLORS.find(c=>c.n.toLowerCase()===n) || null;
+}
+
+function comboList(c){ return c ? c.c : []; }
+function sizesFor(c){ return [...new Set(comboList(c).map(x=>x.split(':')[0]))]; }
+function thicksFor(c,size){
+  const all = comboList(c).filter(x=>!size || x.split(':')[0]===size);
+  return [...new Set(all.map(x=>x.split(':')[1]))];
+}
+function comboOK(c,size,thick){
+  if(!c) return true;
+  return comboList(c).includes(size+':'+thick);
+}
+function finishesFor(c){ return (c && c.f) ? c.f : ['Polished']; }
+
+/* human-readable summary, e.g. "Group 0 · SJ 2/3CM · STD 1.5CM · Polished" */
+function colorSummary(c){
+  if(!c) return '';
+  const bySize = {};
+  comboList(c).forEach(x=>{
+    const [s,t] = x.split(':');
+    (bySize[s] = bySize[s] || []).push(t.replace('CM',''));
+  });
+  const parts = Object.entries(bySize).map(([s,ts])=>`${s} ${ts.join('/')}CM`);
+  let out = `Group ${c.g} · ${parts.join(' · ')} · ${finishesFor(c).join('/')}`;
+  if(c.d) out += ' · discontinued';
+  return out;
+}
+
+/* ── Finish chips ── */
+document.querySelectorAll('#q-finish-row .fee-chip').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    qFinish = btn.dataset.finish;
+    document.querySelectorAll('#q-finish-row .fee-chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    refreshNotes();
+  });
+});
+function setFinish(f){
+  qFinish=f;
+  document.querySelectorAll('#q-finish-row .fee-chip').forEach(b=>b.classList.toggle('active', b.dataset.finish===f));
+}
+
+/* ── Thickness chips ── */
+document.querySelectorAll('#q-thick-row .fee-chip').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    qThick = btn.dataset.thick;
+    document.querySelectorAll('#q-thick-row .fee-chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    refreshNotes();
+    qPriceEdited = false;
+    if(typeof applyListPrice==='function') applyListPrice();
+  });
+});
+function setThick(t){
+  qThick=t;
+  document.querySelectorAll('#q-thick-row .fee-chip').forEach(b=>b.classList.toggle('active', b.dataset.thick===t));
+}
+
+/* 1.5CM chip visible when the color offers it, or when color is unknown */
+function refreshThickness(){
+  const c = qMat==='quartz' ? findQuartzColor($('q-color').value) : null;
+  const show = !c || thicksFor(c).includes('1.5CM');
+  document.querySelector('#q-thick-row [data-thick="1.5CM"]').classList.toggle('hidden', !show);
+  $('q-thick-note').classList.add('hidden');
+}
+
+/* soft advisory line — never blocks */
+function refreshNotes(){
+  const note = $('q-thick-note');
+  const c = qMat==='quartz' ? findQuartzColor($('q-color').value) : null;
+  if(!c){ note.classList.add('hidden'); return; }
+
+  const msgs = [colorSummary(c)];
+  if(!comboOK(c, qStyle, qThick)){
+    msgs.push(`⚠ ${c.n} isn't normally offered in ${qStyle} ${qThick} — continuing anyway.`);
+  }
+  const allowed = finishesFor(c);
+  if(!allowed.includes(qFinish)){
+    msgs.push(`⚠ ${c.n} normally comes in ${allowed.join(' or ')} only.`);
+  }
+  note.innerHTML = msgs.join('<br>');
+  note.style.color = msgs.length>1 ? '#0C447C' : '#6B7785';
+  note.classList.remove('hidden');
+}
+
+/* when a known color is picked, snap to its defaults */
+function applyColorDefaults(c){
+  if(!c) return;
+  const sizes = sizesFor(c);
+  if(sizes.length===1 && sizes[0]!==qStyle){
+    qStyle = sizes[0];
+    document.querySelectorAll('#q-quartz-section .style-card').forEach(b=>b.classList.toggle('active', b.dataset.style===qStyle));
+    const s=STYLES[qStyle];
+    $('q-size-info').textContent = `Size locked to ${s.w}" × ${s.h}" (${s.label})`;
+  }
+  const ths = thicksFor(c, qStyle);
+  if(ths.length && !ths.includes(qThick)) setThick(ths.includes('3CM') ? '3CM' : ths[0]);
+  const fin = finishesFor(c);
+  if(!fin.includes(qFinish)) setFinish(fin[0]);
+  calcQuote();
+}
+
+/* ── Quartz color searchable dropdown ── */
+function renderColorList(){
+  const box = $('q-color-list');
+  if(qMat!=='quartz'){ box.classList.add('hidden'); return; }
+  let term = $('q-color').value.trim().toLowerCase()
+             .replace(/\s*(super jumbo|sj|standard|std|regular|reg)\s*$/i,'').trim();
+  const hits = QUARTZ_COLORS.filter(c=>c.n.toLowerCase().includes(term));
+
+  if(!hits.length || (hits.length===1 && hits[0].n.toLowerCase()===term)){
+    box.classList.add('hidden'); return;
+  }
+  box.innerHTML = hits.map(c=>`
+    <div class="color-opt" data-name="${c.n.replace(/"/g,'&quot;')}"
+         style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #EEF3F8;-webkit-tap-highlight-color:transparent">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="flex:1;font-size:14px;color:#14253D">${c.n}</span>
+        <span style="font-size:10px;color:#6B7785;border:1px solid #DCE5EE;border-radius:4px;padding:2px 5px">G${c.g}</span>
+        ${c.d?'<span style="font-size:10px;color:#0C447C">disc</span>':''}
+      </div>
+      <div style="font-size:11px;color:#6B7785;margin-top:3px">${colorSummary(c).replace(/^Group \d+ · /,'')}</div>
+    </div>`).join('');
+  box.classList.remove('hidden');
+}
+
+$('q-color-list').addEventListener('click', e=>{
+  const opt = e.target.closest('.color-opt');
+  if(!opt) return;
+  $('q-color').value = opt.dataset.name;
+  $('q-color-list').classList.add('hidden');
+  const c = findQuartzColor(opt.dataset.name);
+  refreshThickness();
+  applyColorDefaults(c);
+  refreshNotes();
+  refreshStock();
+  qPriceEdited = false;
+  applyListPrice();
+});
+
+$('q-color').addEventListener('input', ()=>{
+  renderColorList(); refreshThickness(); refreshNotes(); refreshStock(); applyListPrice();
+});
+$('q-color').addEventListener('focus', renderColorList);
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#q-color') && !e.target.closest('#q-color-list')){
+    $('q-color-list').classList.add('hidden');
+  }
+});
+
+/* ── Quartz stock images ── */
+makeToggle('q-stock-toggle', v=>{ qStockOn=v; refreshStock(); });
+
+function refreshStock(){
+  const prev = $('q-stock-preview'), msg = $('q-stock-msg');
+  qStockColor = null;
+  if(qMat!=='quartz' || !qStockOn){ prev.classList.add('hidden'); msg.classList.add('hidden'); return; }
+
+  const c = findQuartzColor($('q-color').value);
+  if(!c){
+    prev.classList.add('hidden');
+    msg.style.color='#6B7785';
+    msg.textContent = 'Pick a program color from the list to attach its images.';
+    msg.classList.remove('hidden');
+    return;
+  }
+  const imgs = colorImages(c);
+  qStockColor = { n:c.n, full:imgs.full, close:imgs.close };
+  $('q-stock-full').src  = imgs.full;
+  $('q-stock-close').src = imgs.close;
+  prev.classList.remove('hidden');
+  msg.classList.add('hidden');
+}
+
+/* if the stock photos aren't uploaded yet, say so plainly.
+   .jpg is tried first, then .png, before giving up. */
+let stockFails = 0;
+['q-stock-full','q-stock-close'].forEach(id=>{
+  $(id).addEventListener('error', ()=>{
+    const el = $(id);
+    if(el.src.endsWith('.jpg')){ el.src = el.src.replace(/\.jpg$/,'.png'); return; }
+    stockFails++;
+    if(stockFails>=2 && qStockColor){
+      $('q-stock-preview').classList.add('hidden');
+      const m=$('q-stock-msg');
+      m.style.color='#6B7785';
+      m.textContent = `No photos uploaded for ${qStockColor.n} yet.`;
+      m.classList.remove('hidden');
+      qStockColor = null;
+    }
+  });
+  $(id).addEventListener('load', ()=>{
+    stockFails=0;
+    if(qStockColor){
+      if(id==='q-stock-full')  qStockColor.full  = $(id).src;
+      if(id==='q-stock-close') qStockColor.close = $(id).src;
+    }
+  });
+});
+
+/* absolute URL for email links */
+function absUrl(p){
+  if(!p) return '';
+  if(/^https?:\/\//i.test(p)) return p;
+  return new URL(p, window.location.href).href;
+}
+
+/* ── Pricing: order type + rate ── */
+
+/* pickup -> bundle, delivery -> single. Quantity is irrelevant. */
+function autoRate(){ return qFul==='pickup' ? 'bundle' : 'single'; }
+
+function setFul(f){
+  qFul = f;
+  document.querySelectorAll('#q-ful-row .fee-chip').forEach(b=>b.classList.toggle('active', b.dataset.ful===f));
+  qRateManual = false;          // order type re-decides the rate
+  qPriceEdited = false;         // and re-suggests the price
+  applyListPrice();
+}
+function setRate(r){
+  qRate = r;
+  document.querySelectorAll('#q-rate-row .fee-chip').forEach(b=>b.classList.toggle('active', b.dataset.rate===r));
+}
+
+document.querySelectorAll('#q-ful-row .fee-chip').forEach(btn=>{
+  btn.addEventListener('click',()=>setFul(btn.dataset.ful));
+});
+document.querySelectorAll('#q-rate-row .fee-chip').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    qRateManual  = true;
+    qPriceEdited = false;       // switching rate re-suggests the price
+    setRate(btn.dataset.rate);
+    applyListPrice();
+  });
+});
+
+/* the suggested list price for the current color + rate + thickness */
+function suggestedPrice(){
+  const c = qMat==='quartz' ? findQuartzColor($('q-color').value) : null;
+  if(!c) return null;
+  const row = GROUP_PRICES[c.g] || {};
+  const base = row[qRate];
+  if(base === null || base === undefined) return null;
+  const adj = THICK_ADJUST[qThick] || 0;
+  return { val: base + adj, base, adj, group:c.g };
+}
+
+function applyListPrice(){
+  const note = $('q-rate-note');
+  if(!qRateManual) setRate(autoRate());
+
+  const s = suggestedPrice();
+
+  /* fill the field unless the rep has typed their own number */
+  if(s && !qPriceEdited) $('q-ppsf').value = s.val.toFixed(2);
+
+  const rateLabel = qRate==='bundle' ? 'Bundle' : 'Single';
+  const why = qRateManual ? 'manual' : qFul;
+
+  if(!s){
+    note.textContent = qMat==='quartz'
+      ? `${rateLabel} · ${why} · no list price saved — enter manually`
+      : `${rateLabel} · ${why} · natural stone is priced manually`;
+    note.style.color = '#6B7785';
+  } else if(qPriceEdited){
+    note.textContent = `${rateLabel} · ${why} · custom price (list is $${s.val.toFixed(2)})`;
+    note.style.color = '#0C447C';
+  } else {
+    const adjTxt = s.adj ? ` (3CM $${s.base.toFixed(2)} ${s.adj}/ft² for ${qThick})` : '';
+    note.textContent = `Group ${s.group} · ${rateLabel} · ${why} · list $${s.val.toFixed(2)}/ft²${adjTxt}`;
+    note.style.color = '#6B7785';
+  }
+  note.classList.remove('hidden');
+  calcQuote();
+}
+
+/* ── Add to Net Final ── */
+$('q-add-net').addEventListener('click',()=>{
+  const {l,h} = getQDims();
+  const color = $('q-color').value.trim();
+  const ppsf  = parseFloat($('q-ppsf').value)||0;
+  if(!color)      { showToast('Enter a color name first'); return; }
+  if(!l||!h||!ppsf){ showToast('Fill in dimensions and price first'); return; }
+  const dimLabel = qMat==='quartz'
+    ? `${STYLES[qStyle].w}"×${STYLES[qStyle].h}" (${qStyle})`
+    : `${l}"×${h}"`;
+  const lot = qMat==='natural' ? $('q-lot').value.trim() : '';
+  let photo='', photo2='';
+  if(qMat==='natural'){
+    photo = qPhoto ? qPhoto.url : '';
+  } else if(qStockOn && qStockColor){
+    photo  = absUrl(qStockColor.full);
+    photo2 = absUrl(qStockColor.close);
+  }
+  netItems.push({id:Date.now(), color, dimLabel, lot, photo, photo2,
+                 finish:qFinish, thick:qThick, rate:qRate, ful:qFul,
+                 l, h, qty:parseInt($('q-qty').value)||1, ppsf});
+  save('sbpNF', netItems);
+  updateNFClientHeader();
+  renderNetFinal();
+  showToast(`"${color}" added to the quote ✓`);
+});
+
+/* ── Save quote ── */
+$('q-save').addEventListener('click',()=>{
+  const {l,h} = getQDims();
+  const ppsf  = parseFloat($('q-ppsf').value)||0;
+  const panel = $('q-result');
+  if(!l||!h||!ppsf||panel.classList.contains('hidden')){ showToast('Fill in all fields first'); return; }
+  const entry = {
+    id:    Date.now(),
+    label: qMat==='quartz'?`Quartz ${qStyle}`:'Natural Stone',
+    l, h,
+    qty:   $('q-qty').value||'1',
+    ppsf:  ppsf,
+    client:$('q-client').value.trim(),
+    notes: $('q-notes').value.trim(),
+    grand: Math.round(parseFloat(panel.dataset.grand)).toLocaleString('en-US'),
+    date:  new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  };
+  history.unshift(entry);
+  save('sbpH', history);
+  showToast('Saved ✓');
+});
+
+/* ── Copy quote ── */
+$('q-copy').addEventListener('click',()=>{
+  const panel = $('q-result');
+  if(panel.classList.contains('hidden')){ showToast('Nothing to copy yet'); return; }
+  const {l,h} = getQDims();
+  const mat   = qMat==='quartz'?`Quartz ${qStyle} (${l}"×${h}")`:`Natural Stone (${l}"×${h}")`;
+  const client= $('q-client').value.trim();
+  const lines = [
+    'Slab Quote','──────────────────────',
+    client?`Client: ${client}`:'',
+    `Date: ${$('q-date').value||today()}`,
+    `Color: ${$('q-color').value||'—'}`,
+    `Finish: ${qFinish} / ${qThick}`,
+    qMat==='natural' && $('q-lot').value.trim() ? `Lot/Serial: ${$('q-lot').value.trim()}` : '',
+    `Material: ${mat}`,
+    `Qty: ${$('q-qty').value||1} slab(s)`,
+    `Price/sqft: $${$('q-ppsf').value}`,'',
+    `Price before tax:   ${money(parseFloat(panel.dataset.preTax))}`,
+  ].filter(Boolean);
+  if(qTax){lines.push(`Tax (${TAX_LABEL}):        ${money(parseFloat(panel.dataset.taxAmt))}`);lines.push(`Price with tax:     ${money(parseFloat(panel.dataset.withTax))}`);}
+  if(qDel){lines.push(`Delivery:           ${money(parseFloat(panel.dataset.delAmt))}`);lines.push(`With delivery:      ${money(parseFloat(panel.dataset.withDel))}`);}
+  if(qTxn) lines.push(`Card fee (3%):      ${money(parseFloat(panel.dataset.txnAmt))}`);
+  lines.push('',`GRAND TOTAL:        $${Math.round(parseFloat(panel.dataset.grand)).toLocaleString('en-US')}`);
+  const notes=$('q-notes').value.trim();
+  if(notes) lines.push('',`Notes: ${notes}`);
+  navigator.clipboard.writeText(lines.join('\n')).then(()=>showToast('Copied ✓')).catch(()=>showToast('Copy not supported'));
+});
+
+/* ── Reset quote ── */
+$('q-reset').addEventListener('click',()=>{
+  $('q-color').value='';$('q-length').value='';$('q-width').value='';
+  $('q-lot').value='';
+  $('q-photo').value='';qPhoto=null;
+  $('q-photo-preview').classList.add('hidden');
+  $('q-photo-error').classList.add('hidden');
+  if(qStockOn){ qStockOn=false; $('q-stock-toggle').classList.remove('on'); }
+  qStockColor=null;
+  $('q-stock-preview').classList.add('hidden');
+  $('q-stock-msg').classList.add('hidden');
+  $('q-color-list').classList.add('hidden');
+  qFinish='Polished'; setFinish('Polished');
+  qThick='3CM'; setThick('3CM');
+  qRateManual=false; qPriceEdited=false;
+  $('q-ppsf').readOnly=false; $('q-ppsf').style.opacity='1';
+  setFul('delivery');
+  refreshThickness();
+  refreshNotes();
+  $('q-ppsf').value='';$('q-qty').value='1';$('q-notes').value='';
+  if(qTax){qTax=false;$('q-tax-toggle').classList.remove('on');}
+  if(qDel){qDel=false;$('q-del-toggle').classList.remove('on');$('q-fee-row').classList.add('hidden');}
+  $('q-del-fee').value='';
+  if(qTxn){qTxn=false;$('q-txn-toggle').classList.remove('on');}
+  $('q-result').classList.add('hidden');
+  showToast('Cleared');
+});
+
+/* ── Clear Net Final ── */
+$('nf-clear').addEventListener('click',()=>{
+  netItems=[];save('sbpNF',[]);
+  currentSO=null; localStorage.removeItem('sbpCurrentSO');
+  renderNetFinal();
+  updateNFClientHeader();
+  showToast('Cleared');
+});
+
+/* ── History ── */
+function renderHistory(){
+  const list = $('history-list');
+  const btn  = $('clear-history-btn');
+  if(!history.length){
+    list.innerHTML='<div class="empty">No saved quotes yet.<br>Calculate and tap "Save."</div>';
+    btn.classList.add('hidden');
+    return;
+  }
+  btn.classList.remove('hidden');
+  list.innerHTML = history.map((h,i)=>`
+    <div class="h-item" style="${i===history.length-1?'border-bottom:none':''}">
+      <div class="h-dot"></div>
+      <div class="h-info">
+        <div class="h-name">${h.client?h.client+' — ':''}${h.label} · ${h.qty} slab${h.qty>1?'s':''}</div>
+        <div class="h-meta">${h.date}${h.notes?' · '+h.notes.slice(0,28):''}</div>
+      </div>
+      <div class="h-price">$${h.grand}</div>
+    </div>`).join('');
+}
+
+$('clear-history-btn').addEventListener('click',()=>{
+  history=[];save('sbpH',[]);renderHistory();showToast('Cleared');
+});
+
+/* ── SO Lookup ── */
+function renderLookup(filter){
+  const emptyEl  = $('lookup-empty');
+  const list     = $('lookup-list');
+  const clearBtn = $('lookup-clear-btn');
+
+  if(soArchive.length===0){
+    emptyEl.classList.remove('hidden');
+    list.innerHTML='';
+    clearBtn.classList.add('hidden');
+    return;
+  }
+  emptyEl.classList.add('hidden');
+  clearBtn.classList.remove('hidden');
+
+  const f = (filter||'').toLowerCase();
+  const filtered = f
+    ? soArchive.filter(o => o.so.toLowerCase().includes(f) || (o.client||'').toLowerCase().includes(f))
+    : soArchive;
+
+  if(filtered.length===0){
+    list.innerHTML = `<div class="card"><div class="empty">No matching orders found.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(o=>{
+    const itemsHtml = o.items.map(it=>`
+      <div class="so-detail-item">
+        <span style="display:flex;gap:8px;align-items:center">
+          ${it.photo?`<img src="${it.photo}" style="width:36px;height:26px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#EEF3F8" onerror="this.style.display='none'">`:''}
+          ${it.photo2?`<img src="${it.photo2}" style="width:24px;height:26px;object-fit:cover;border-radius:5px;flex-shrink:0;background:#EEF3F8" onerror="this.style.display='none'">`:''}
+          <span>${it.color} <span style="color:#6B7785">(${[it.finish,it.thick].filter(Boolean).join(' ')}${it.finish||it.thick?' · ':''}${it.dimLabel} · Qty ${it.qty} · $${it.ppsf.toFixed(2)}/ft²${it.lot?` · Lot ${it.lot}`:''})</span></span>
+        </span>
+        <span>${money(in2ft2(it.l,it.h)*it.qty*it.ppsf)}</span>
+      </div>`).join('');
+    return `
+    <div class="so-card">
+      <div class="so-card-row">
+        <div>
+          <div class="so-card-id">${o.so}</div>
+          <div class="so-card-meta">${o.client||'—'} · ${o.date} · ${o.items.length} item${o.items.length>1?'s':''}</div>
+        </div>
+        <div class="so-card-total">${money(o.total)}</div>
+      </div>
+      <div class="so-card-detail hidden">
+        ${itemsHtml}
+        <div class="so-detail-totals">
+          <div class="so-detail-row"><span>Subtotal</span><span>${money(o.subtotal)}</span></div>
+          ${o.taxApplied?`<div class="so-detail-row"><span>Tax (${TAX_LABEL})</span><span>${money(o.taxAmt)}</span></div>`:''}
+          <div class="so-detail-row grand"><span>Total</span><span>${money(o.total)}</span></div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-gold so-resend" data-so="${o.so}">✉ Resend email</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function resendOrder(soNum){
+  const order = soArchive.find(o=>o.so===soNum);
+  if(!order) return;
+  const subject = `Sales Order ${order.so} — ${order.client||'Client'} — ${order.date}`;
+  const lines = [`SO #: ${order.so}`,`Client: ${order.client||'Client'}`,`Date: ${order.date}`,``,`SALES ORDER`,`─────────────────────────────────────`];
+  order.items.forEach((item,i)=>{
+    const lt=in2ft2(item.l,item.h)*item.qty*item.ppsf;
+    lines.push(``,`${i+1}. ${item.color}`);
+    if(item.finish||item.thick) lines.push(`   Finish     : ${[item.finish,item.thick].filter(Boolean).join(' / ')}`);
+    if(item.lot) lines.push(`   Lot/Serial : ${item.lot}`);
+    lines.push(
+      `   Dimensions : ${item.dimLabel}`,
+      `   Quantity   : ${item.qty} slab${item.qty>1?'s':''}`,
+      `   Price/ft²  : $${item.ppsf.toFixed(2)}${item.rate?' ('+item.rate+(item.ful?', '+item.ful:'')+')':''}`,
+      `   Line total : ${money(lt)}`);
+    if(item.photo)  lines.push(`   Slab photo : ${item.photo}`);
+    if(item.photo2) lines.push(`   Close-up   : ${item.photo2}`);
+  });
+  lines.push(``,`─────────────────────────────────────`,`Subtotal (before tax) : ${money(order.subtotal)}`);
+  if(order.taxApplied) lines.push(`Tax (${TAX_LABEL})           : ${money(order.taxAmt)}`);
+  lines.push(`TOTAL                 : ${money(order.total)}`,``,`─────────────────────────────────────`,`Sent from SBP Slab Calculator`);
+  window.location.href=`mailto:Abhi@pacsurfaces.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  showToast('Opening Mail…');
+}
+
+$('lookup-search').addEventListener('input', ()=>{
+  renderLookup($('lookup-search').value.trim());
+});
+
+$('lookup-list').addEventListener('click', (e)=>{
+  const resendBtn = e.target.closest('.so-resend');
+  if(resendBtn){ resendOrder(resendBtn.dataset.so); return; }
+  const row = e.target.closest('.so-card-row');
+  if(row){
+    const detail = row.closest('.so-card').querySelector('.so-card-detail');
+    detail.classList.toggle('hidden');
+  }
+});
+
+$('lookup-clear-btn').addEventListener('click', ()=>{
+  soArchive=[]; save('sbpSOArchive', []);
+  renderLookup('');
+  showToast('Lookup history cleared');
+});
+
+/* ══════════ Quote builder: customer from the contact list, quote number, PDF ══════════ */
+const BOOK_KEY = 'mailmerge_contacts_v1';            // same site as the list builder, so its saved list is readable here
+const MONTHS   = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const FILLER   = ['llc','inc','co','corp','corporation','ltd','company','and','of','the','&'];
+const SBP_INFO = ['Surfaces by Pacific','1300 Mark St.','Elk Grove Village, IL 60007','P: 630-475-8861 / 630-594-4992','www.surfacesbypacific.com'];
+const VALIDITY = 'Pricing is for the project/PO listed above. Valid 30 days from the quote date unless noted. Subject to change without notice.';
+const TERMS = [
+ ['IMPORTANT SAFETY NOTICE','The product(s) you have purchased may contain materials that expose you to crystalline silica dust, which is associated with the risk of silicosis, a serious lung disease. Please review our safety guidelines and take all necessary precautions. Proper ventilation and the use of appropriate personal protective equipment (PPE) are required when handling this product. For full details on our fabrication safety, please review our https://www.surfacesbypacific.com/fabrication-and-safety/'],
+ ['PRODUCT VARIATION & RETURN POLICY','Natural Variations: Each slab varies in color, pattern, and movement. Customers are responsible for inspecting all slabs upon receipt.\nQuality Inspection: Any claims regarding quality issues must be made at the time of delivery. Claims made after delivery will not be accepted.\nReturns: Non-quality-related returns are subject to a 15% restocking fee and must be made within two weeks of purchase. Returns are not accepted after two weeks.'],
+ ['HONED, BRUSHED or LEATHER FINISHES - CARE & WARRANTY NOTICE','Surface Characteristics: Honed and leather finishes have a lower sheen than polished surfaces and require more maintenance. Due to their increased surface exposure, these finishes are more prone to showing marks from daily use, especially on darker colors.\nCommon Surface Marks: These may include fingerprints, metal marks from key rings, cookware, utensils, dirt, food stains, and liquid spots.\nCare Instructions: Customers must follow the official care and maintenance guide available on our website.\nWarranty Disclaimer: The supplier\'s warranty covers structural manufacturing defects only. Temporary marks from normal use are not covered.'],
+ ['WARRANTY POLICY','For full details on our warranty coverage, please review our policy at: www.surfacesbypacific.com/warranty-form'],
+ ['PAYMENT TERMS & FEES','Online Payment: https://securepayment.link/surfacesbypacific/\nLate Payments: Any invoice that remains unpaid after the due date is subject to a 1.5% finance charge per month, where legally permissible. Additional collection costs, attorney\'s fees, and other applicable charges will be added to delinquent accounts.\nCredit Card Processing Fee: A 3% processing fee applies to all online portal card payments.\nDebit Card Processing Fee: A 0% processing fee applies to all online portal card payments.'],
+ ['LIABILITY WAIVER & RELEASE','By signing below, I voluntarily acknowledge and assume all risks related to the loading/unloading of materials, including but not limited to injuries, property damage, and financial losses. I acknowledge that such risks may arise from negligence or carelessness, whether my own or that of others involved.\nTo the fullest extent permitted by law, I hereby waive, release, and discharge Surfaces by Pacific, its owners, employees, contractors, agents, and affiliates from any claims, demands, damages, liabilities, legal actions, or costs, whether known or unknown, arising from activities on Surfaces by Pacific\'s premises, including the loading/unloading of materials.\nI further agree that this waiver is binding upon myself, my heirs, assigns, and legal representatives and that if any provision is found to be unenforceable, the remaining terms shall remain in full force and effect.']
+];
+
+let book   = {contacts:[], companies:{}, names:[]};
+let nfDel  = false;
+
+const normName = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const esc      = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function loadBook(){
+  let raw=null; try{ raw=JSON.parse(localStorage.getItem(BOOK_KEY)||'null'); }catch(e){}
+  let contacts=[], companies={};
+  if(Array.isArray(raw)) contacts=raw;
+  else if(raw){ contacts=raw.contacts||[]; companies=raw.companies||{}; }
+  const names={};
+  Object.keys(companies).forEach(k=>{ if(companies[k]&&companies[k].name) names[k]=companies[k].name; });
+  contacts.forEach(c=>{ if(c&&c.company){ const k=normName(c.company); if(!names[k]) names[k]=c.company; } });
+  book={contacts, companies, names:Object.values(names).sort((a,b)=>a.localeCompare(b))};
+  $('nf-cust-list').innerHTML = book.names.map(n=>`<option value="${esc(n)}">`).join('');
+  $('nf-book-hint').textContent = book.names.length
+    ? `${book.names.length} companies in your contact list`
+    : 'Contact list not found on this device';
+}
+
+function custRecord(){
+  const name=$('nf-cust').value.trim(); if(!name) return null;
+  const k=normName(name);
+  const co=book.companies[k]||null;
+  const addrs=(co&&co.addresses)||[];
+  const people=book.contacts.filter(c=>normName(c.company)===k && c.status!=='Left');
+  return {
+    name:(co&&co.name)||(people[0]&&people[0].company)||name, key:k,
+    billing:addrs.find(a=>a.type==='billing')||addrs[0]||null,
+    showrooms:addrs.filter(a=>a.type==='showroom'),
+    people, known:!!co||people.length>0
+  };
+}
+const fmtAddr  = a => !a ? '' : [a.street, [a.city,[a.state,a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+const stateOf  = a => String((a&&a.state)||'').trim().toUpperCase();
+const isIL     = a => ['IL','ILLINOIS'].includes(stateOf(a));
+function shipAddr(r){
+  if(!r) return null;
+  const v=$('nf-shipto').value;
+  return v==='billing' ? r.billing : (r.showrooms.find(a=>a.id===v)||r.billing);
+}
+function setNfTax(v){ nfTax=v; $('nf-tax-toggle').classList.toggle('on',v); }
+
+/* client code: acronym first word stays, one word stays whole, otherwise initials */
+function suggestCode(name){
+  const words=String(name).replace(/[.,]/g,' ').split(/\s+/).filter(Boolean);
+  let kept=words.filter(w=>!FILLER.includes(w.toLowerCase().replace(/[^a-z&]/g,'')) && /[A-Za-z0-9]/.test(w));
+  if(!kept.length) kept=words;
+  if(!kept.length) return '';
+  const first=kept[0].replace(/[^A-Za-z0-9]/g,'');
+  if(first.length>=2 && /[A-Z]/.test(first) && first===first.toUpperCase()) return first.slice(0,8);
+  if(kept.length===1) return first.slice(0,8);
+  return kept.map(w=>w.replace(/[^A-Za-z0-9]/g,'').charAt(0).toUpperCase()).join('').slice(0,8);
+}
+
+/* quote number: CODE + mondd + project, or CODE + mondd + #n (n = your quotes today) */
+function peekCount(){ const stub=dateStub(new Date()); const log=load('sbpSerialLog')||{date:'',count:0}; return log.date===stub?log.count+1:1; }
+function takeCount(){ const stub=dateStub(new Date()); let log=load('sbpSerialLog')||{date:'',count:0}; if(log.date!==stub) log={date:stub,count:0}; log.count+=1; save('sbpSerialLog',log); return log.count; }
+const projSlug = () => $('nf-project').value.trim().replace(/[^A-Za-z0-9]/g,'');
+function buildQuoteNo(n){
+  const d=new Date();
+  const code=$('nf-code').value.trim().replace(/[^A-Za-z0-9]/g,'')||'Client';
+  const p=projSlug();
+  return code+MONTHS[d.getMonth()]+d.getDate()+(p?p:'#'+n);
+}
+function previewQuoteNo(){ try{ return buildQuoteNo(peekCount()); }catch(e){ return '—'; } }
+
+function nfTotals(){
+  const mat=netItems.reduce((s,i)=>s+in2ft2(i.l,i.h)*i.qty*i.ppsf,0);
+  const del=nfDel?(parseFloat($('nf-del-fee').value)||0):0;
+  const sub=mat+del, tax=nfTax?sub*TAX_RATE:0;
+  return {mat, del, sub, tax, total:sub+tax};
+}
+
+function updateTaxLabel(){
+  const r=custRecord(), a=r&&shipAddr(r);
+  $('nf-tax-label').textContent = !stateOf(a) ? 'Tax (8.25%)' : (isIL(a) ? 'IL tax (8.25%)' : 'Out of state, 0%');
+}
+function refreshCustomer(){
+  const r=custRecord(), el=$('nf-addr');
+  if(!r) el.textContent='Pick a customer';
+  else if(!r.known) el.innerHTML='<span class="nf-warn">Not in your contact list. Add it there to fill addresses.</span>';
+  else {
+    const b=r.billing, s=shipAddr(r);
+    const line=a=>fmtAddr(a)?esc(fmtAddr(a)):'<span class="nf-warn">No address yet</span>';
+    el.innerHTML=`<b>Bill to</b>\n${line(b)}\n<b>Ship to</b>\n${line(s)}`;
+    if(stateOf(s)) setNfTax(isIL(s));
+    else el.innerHTML+='\n<span class="nf-warn">No state on Ship To, set tax by hand</span>';
+  }
+  updateTaxLabel(); updateNFClientHeader(); renderNetFinal();
+}
+function onCustomerChange(){
+  const r=custRecord();
+  $('q-client').value=$('nf-cust').value.trim();
+  if(currentSO){ currentSO=null; localStorage.removeItem('sbpCurrentSO'); }
+  $('nf-contact').innerHTML='<option value="">No contact</option>'+(r?r.people.map((c,i)=>
+    `<option value="${i}">${esc(((c.firstName||'')+' '+(c.lastName||'')).trim()||c.email||'Contact')}</option>`).join(''):'');
+  if(r&&r.people.length) $('nf-contact').value='0';
+  $('nf-shipto').innerHTML='<option value="billing">Same as Bill To</option>'+(r?r.showrooms.map(a=>
+    `<option value="${esc(a.id)}">Showroom: ${esc([a.street,a.city].filter(Boolean).join(', ')||'no address')}</option>`).join(''):'');
+  const codes=load('sbpClientCodes')||{}, terms=load('sbpClientTerms')||{};
+  $('nf-code').value = r ? (codes[r.key]||suggestCode(r.name)) : '';
+  if(r&&terms[r.key]) $('nf-terms').value=terms[r.key];
+  refreshCustomer();
+}
+
+/* ── PDF ── */
+function loadLogo(){
+  return fetch('img/sbp-sig-logo.png').then(r=>r.ok?r.blob():null).then(b=>!b?null:new Promise(res=>{
+    const fr=new FileReader();
+    fr.onload=()=>{ const im=new Image(); im.onload=()=>res({data:fr.result,w:im.naturalWidth,h:im.naturalHeight}); im.onerror=()=>res(null); im.src=fr.result; };
+    fr.onerror=()=>res(null); fr.readAsDataURL(b);
+  })).catch(()=>null);
+}
+
+function makeQuotePDF(q, logo){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'pt',format:'letter'});
+  const W=612, H=792, M=40, R=W-M;
+  const ink=[26,23,20], soft=[95,88,76], line=[220,214,204], gold=[24,95,165];
+  let y=M;
+  const txt=(s,x,yy,o)=>doc.text(String(s),x,yy,o||{});
+  const font=(sz,st,col)=>{ doc.setFont('helvetica',st||'normal'); doc.setFontSize(sz); doc.setTextColor(...(col||ink)); };
+  const rule=yy=>{ doc.setDrawColor(...line); doc.setLineWidth(0.8); doc.line(M,yy,R,yy); };
+  const newPage=()=>{ doc.addPage(); y=M; };
+  const need=h=>{ if(y+h>H-M-20) newPage(); };
+
+  // header: logo + SBP block left, QUOTE block right
+  if(logo){ const h=44, w=logo.w*h/logo.h; doc.addImage(logo.data,'PNG',M,y,Math.min(w,180),h); y+=52; }
+  font(11,'bold'); txt(SBP_INFO[0],M,y+4);
+  font(9,'normal',soft); SBP_INFO.slice(1).forEach((l,i)=>txt(l,M,y+17+i*12));
+  font(24,'bold',gold); txt('QUOTE',R,M+18,{align:'right'});
+  font(10,'bold'); txt('Quote # '+q.no,R,M+38,{align:'right'});
+  font(9,'normal',soft); txt('Date: '+q.date,R,M+52,{align:'right'});
+  if(q.project) txt('Project / PO: '+q.project,R,M+64,{align:'right'});
+  y+=17+4*12+14; rule(y); y+=18;
+
+  // bill to / ship to
+  const col2=M+(R-M)/2+10;
+  const party=(title,x,name,addr,extra)=>{
+    let yy=y; font(9,'bold',gold); txt(title,x,yy); yy+=14;
+    font(10,'bold'); doc.splitTextToSize(name,(R-M)/2-20).forEach(l=>{txt(l,x,yy); yy+=13;});
+    font(9,'normal'); (addr?fmtAddr(addr).split('\n'):['Address not on file']).forEach(l=>{txt(l,x,yy); yy+=12;});
+    font(9,'normal',soft); extra.filter(Boolean).forEach(l=>{txt(l,x,yy); yy+=12;});
+    return yy;
+  };
+  const c=q.contact;
+  const cLines=c?[((c.firstName||'')+' '+(c.lastName||'')).trim()?'Attn: '+((c.firstName||'')+' '+(c.lastName||'')).trim():'', c.phone?'P: '+c.phone+(c.ext?' x'+c.ext:''):'', c.email?'E: '+c.email:'']:[];
+  const y1=party('BILL TO',M,q.customer,q.bill,cLines);
+  const y2=party('SHIP TO',col2,q.customer,q.ship,[]);
+  y=Math.max(y1,y2)+8;
+
+  // info strip
+  const info=[['Sales Rep',q.rep||'-'],['Project / PO',q.project||'-'],['Terms',q.terms||'-'],['Quote #',q.no]];
+  const cw=(R-M)/info.length;
+  doc.setFillColor(238,243,248); doc.rect(M,y,R-M,34,'F');
+  info.forEach((p,i)=>{ font(7.5,'bold',soft); txt(p[0].toUpperCase(),M+8+i*cw,y+12); font(9,'normal'); txt(doc.splitTextToSize(String(p[1]),cw-12)[0],M+8+i*cw,y+26); });
+  y+=50;
+
+  // items table
+  const cols=[{h:'Description',x:M,w:250},{h:'Slabs',x:M+250,w:50,a:'right'},{h:'Qty (SF)',x:M+300,w:70,a:'right'},{h:'Unit Price',x:M+370,w:70,a:'right'},{h:'Extended',x:M+440,w:R-M-440,a:'right'}];
+  const head=()=>{ font(8,'bold',soft); cols.forEach(cl=>txt(cl.h.toUpperCase(),cl.a?cl.x+cl.w-4:cl.x+4,y,cl.a?{align:'right'}:{})); y+=6; rule(y); y+=14; };
+  head();
+  q.items.forEach(it=>{
+    const sf=in2ft2(it.l,it.h)*it.qty, ext=sf*it.ppsf;
+    const spec=[it.finish,it.thick,it.dimLabel,it.lot?'Lot '+it.lot:''].filter(Boolean).join(' · ');
+    const descL=doc.splitTextToSize(it.color,cols[0].w-8), specL=doc.splitTextToSize(spec,cols[0].w-8);
+    const h=descL.length*12+specL.length*11+8;
+    if(y+h>H-M-20){ newPage(); head(); }
+    font(9.5,'bold'); descL.forEach((l,i)=>txt(l,M+4,y+i*12));
+    font(9,'normal');
+    txt(String(it.qty),cols[1].x+cols[1].w-4,y,{align:'right'});
+    txt(sf.toFixed(2),cols[2].x+cols[2].w-4,y,{align:'right'});
+    txt(money(it.ppsf),cols[3].x+cols[3].w-4,y,{align:'right'});
+    txt(money(ext),cols[4].x+cols[4].w-4,y,{align:'right'});
+    font(8,'normal',soft); specL.forEach((l,i)=>txt(l,M+4,y+descL.length*12+i*11));
+    y+=h; doc.setDrawColor(236,231,223); doc.line(M,y-6,R,y-6); y+=6;
+  });
+  if(q.t.del){ need(24); font(9.5,'bold'); txt('Delivery Fee',M+4,y); font(9,'normal'); txt(money(q.t.del),R-4,y,{align:'right'}); y+=18; }
+
+  // totals
+  need(80); y+=4;
+  const tot=(l,v,b)=>{ font(b?10.5:9.5,b?'bold':'normal'); txt(l,R-170,y); txt(v,R-4,y,{align:'right'}); y+=16; };
+  tot('Subtotal',money(q.t.sub));
+  tot(q.taxIL?'Tax (IL 8.25%)':'Tax (EXEMPT OOS-OUT OF STATE 0%)',money(q.t.tax));
+  doc.setDrawColor(...line); doc.line(R-170,y-10,R,y-10); y+=2;
+  tot('Total',money(q.t.total),true);
+  y+=6; need(30);
+  font(8.5,'italic',soft); doc.splitTextToSize(VALIDITY,R-M).forEach(l=>{txt(l,M,y); y+=11;});
+  y+=10;
+
+  // terms
+  need(30); font(10,'bold'); txt('Terms and Conditions',M,y); y+=14;
+  TERMS.forEach(([hd,body])=>{
+    need(30); font(8,'bold'); txt(hd,M,y); y+=11;
+    font(7.5,'normal',soft);
+    body.split('\n').forEach(par=>{ doc.splitTextToSize(par,R-M).forEach(l=>{ need(10); txt(l,M,y); y+=9.5; }); y+=2; });
+    y+=5;
+  });
+  need(30); y+=10; font(9,'normal');
+  txt('Name: ______________________________   Signature: ________________________   Date: ______________',M,y);
+
+  // footer on every page
+  const pages=doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){ doc.setPage(i); font(7.5,'normal',soft); txt(`${q.no}  ·  Page ${i} of ${pages}`,R,H-22,{align:'right'}); txt('Quote, not a sales order. Slabs are not held until a sales order is issued.',M,H-22); }
+  return doc;
+}
+
+/* ── Make quote PDF button ── */
+$('nf-email').addEventListener('click',()=>{
+  if(!netItems.length){ showToast('Add items to the quote first'); return; }
+  const r=custRecord();
+  if(!r){ showToast('Pick a customer first'); $('nf-cust').focus(); return; }
+  if(!window.jspdf){ showToast('PDF tool did not load. Check your connection'); return; }
+  if(!currentSO){ currentSO=buildQuoteNo(projSlug()?0:takeCount()); save('sbpCurrentSO',currentSO); }
+  const codes=load('sbpClientCodes')||{}; codes[r.key]=$('nf-code').value.trim(); save('sbpClientCodes',codes);
+  const terms=load('sbpClientTerms')||{}; terms[r.key]=$('nf-terms').value.trim(); save('sbpClientTerms',terms);
+  save('sbpRep',$('nf-rep').value.trim());
+  const ship=shipAddr(r), t=nfTotals();
+  const q={no:currentSO, date:$('q-date').value||today(), customer:r.name, bill:r.billing, ship,
+           contact:r.people[parseInt($('nf-contact').value,10)]||null,
+           project:$('nf-project').value.trim(), rep:$('nf-rep').value.trim(), terms:$('nf-terms').value.trim(),
+           items:netItems, t, taxIL:nfTax};
+  showToast('Making PDF…');
+  loadLogo().then(logo=>{
+    try{
+      const doc=makeQuotePDF(q,logo);
+      doc.save(currentSO.replace('#','No')+'.pdf');
+      soArchive=soArchive.filter(o=>o.so!==currentSO);
+      soArchive.unshift({so:currentSO, client:r.name, date:q.date, project:q.project,
+        items:JSON.parse(JSON.stringify(netItems)), subtotal:t.sub, taxApplied:nfTax, taxAmt:t.tax, total:t.total, sentAt:Date.now()});
+      save('sbpSOArchive',soArchive);
+      updateNFClientHeader();
+      showToast('Quote PDF ready ✓');
+    }catch(e){ console.error(e); showToast('Could not make the PDF'); }
+  });
+});
+
+/* ── wiring ── */
+makeToggle('nf-del-toggle', v=>{ nfDel=v; $('nf-fee-row').classList.toggle('hidden',!v); renderNetFinal(); });
+$('nf-del-fee').addEventListener('input', renderNetFinal);
+$('nf-cust').addEventListener('focus', loadBook);
+$('nf-cust').addEventListener('change', onCustomerChange);
+$('nf-cust').addEventListener('input', ()=>{ if(book.names.includes($('nf-cust').value.trim())) onCustomerChange(); else updateNFClientHeader(); });
+$('nf-shipto').addEventListener('change', refreshCustomer);
+['nf-project','nf-code'].forEach(id=>$(id).addEventListener('input',()=>{ if(currentSO){ currentSO=null; localStorage.removeItem('sbpCurrentSO'); } updateNFClientHeader(); }));
+$('nf-rep').value=load('sbpRep')||'';
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) loadBook(); });
+loadBook();
+
+
+/* ══ Toolkit glue: contacts frame, open-quote badge ══ */
+function sizeContacts(){
+  const f=$('contacts-frame');
+  try{
+    const d=f.contentDocument; if(!d||!d.body) return;
+    f.style.height=Math.max(600, d.documentElement.scrollHeight)+'px';
+  }catch(e){}
+}
+$('contacts-frame').addEventListener('load',()=>{
+  sizeContacts();
+  try{
+    const d=$('contacts-frame').contentDocument;
+    new ResizeObserver(sizeContacts).observe(d.body);
+  }catch(e){}
+});
+$('nf-new-cust').addEventListener('click',e=>{
+  e.preventDefault();
+  document.querySelector('.tab-btn[data-tab="contacts"]').click();
+  window.scrollTo(0,0);
+});
+function updateBadge(){
+  const b=$('nf-badge'); if(!b) return;
+  b.textContent=netItems.length; b.hidden=!netItems.length;
+}
+const _renderNF=renderNetFinal;
+renderNetFinal=function(){ _renderNF(); updateBadge(); };
+
+/* ── Boot ── */
+$('q-photo-wrap').classList.toggle('hidden', qMat!=='natural');
+$('q-stock-wrap').classList.toggle('hidden', qMat!=='quartz');
+$('q-color').placeholder = qMat==='quartz' ? 'Type or pick a color…' : 'e.g. Taj Mahal';
+refreshThickness();
+setFul('delivery');
+renderHistory();
+renderNetFinal();
+updateNFClientHeader();
+</script>
+</body>
+</html>
